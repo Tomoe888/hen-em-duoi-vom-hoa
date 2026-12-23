@@ -1,6 +1,8 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
+  // Resolve portraits beside this script, even if a new release goes live mid-story.
+  const portraitRoot = new URL('art/portraits/', document.currentScript.src);
   const { t, message, bind } = window.gameLanguage;
   const story = window.romance;
   const music = window.dateMusic;
@@ -163,7 +165,8 @@
   };
   function fitFace(el, name) {
     const [x, y, w, width = 1000, height = 2167] = portraits[name];
-    el.style.backgroundImage = 'url("art/portraits/' + name.toLowerCase() + '.png")';
+    const picture = new URL(name.toLowerCase() + '.png', portraitRoot);
+    el.style.backgroundImage = 'url("' + picture.href + '")';
     el.style.backgroundSize = (100 * width / w) + '% auto';
     el.style.backgroundPosition = (100 * (x - w / 2) / (width - w)) + '% ' +
       (100 * (y - w / 2) / (height - w)) + '%';

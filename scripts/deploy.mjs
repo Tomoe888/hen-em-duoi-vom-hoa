@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { readFile, readdir } from 'node:fs/promises';
 import { extname } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -31,6 +32,11 @@ for (const [, file] of index.matchAll(/\b(?:src|href)="([^"#/:?]+(?:\/[^"#:?]+)*
   if (!files[file]) throw Error('Missing file: ' + file);
 }
 if (process.argv.includes('--check')) {
+  for (const path of Object.keys(files)) {
+    if (path.endsWith('.js')) execFileSync(process.execPath, ['--check', 'web/' + path], {
+      cwd: new URL('../', import.meta.url), stdio: 'inherit'
+    });
+  }
   console.log('Ready to publish ' + Object.keys(files).length + ' web assets.');
   process.exit(0);
 }

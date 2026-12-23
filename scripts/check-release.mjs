@@ -66,7 +66,13 @@ Object.assign(process.env, {
   GITHUB_SHA:sha, GITHUB_RUN_NUMBER:'2', ACTIONS_ID_TOKEN_REQUEST_URL:'https://test.invalid/',
   ACTIONS_ID_TOKEN_REQUEST_TOKEN:'test'
 });
-await import('./deploy.mjs');
+const log = console.log;
+try {
+  console.log = (...args) => log('[simulation]', ...args);
+  await import('./deploy.mjs');
+} finally {
+  console.log = log;
+}
 const first = await (await fetch(route)).json();
 assert.equal(first.sha, sha);
 for (const [name,hash] of Object.entries(first.files)) {
