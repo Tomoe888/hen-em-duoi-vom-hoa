@@ -70,6 +70,11 @@ async function journal(request, url, db) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/api/release') {
+      if (!env.BUCKET) return reply(503, { error: 'storage unavailable' });
+      try { return await release(request, env.BUCKET); }
+      catch { return reply(503, { error: 'release unavailable' }); }
+    }
     if (url.pathname === '/api/journal') {
       try {
         return await journal(request, url, env.DB);
@@ -81,6 +86,15 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
+    if (env.BUCKET && path !== '/don-ban-cu.html') {
+      try {
+        const response = await releasedFile(request, env.BUCKET, path);
+        if (response) return response;
+      } catch {
+        // The bundled release remains playable if storage is unavailable.
+        if (path.startsWith('/_game/')) return new Response(null, { status: 503 });
+      }
+    }
     const asset = Object.hasOwn(assets, path) ? assets[path] : null;
     if (!asset) return new Response('Không tìm thấy trang.', { status: 404 });
     const headers = {

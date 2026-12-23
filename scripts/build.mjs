@@ -18,7 +18,9 @@ for (const name of (await readdir(web, { recursive: true })).sort()) {
 }
 
 const worker = await readFile(new URL('worker/index.js', root), 'utf8');
-const output = 'const assets = ' + JSON.stringify(assets) + ';\n' + worker;
+const release = await readFile(new URL('worker/release.js', root), 'utf8');
+const output = 'const assets = ' + JSON.stringify(assets) + ';\nconst assetTypes = ' +
+  JSON.stringify(types) + ';\n' + release + '\n' + worker;
 await mkdir(new URL('dist/server/', root), { recursive: true });
 await writeFile(new URL('dist/server/index.js', root), output);
 console.log('Built ' + Object.keys(assets).length + ' assets (' + gzipSync(output).length + ' bytes compressed).');

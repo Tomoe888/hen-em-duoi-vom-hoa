@@ -27,6 +27,18 @@ node scripts/dev.mjs
 
 Mở [http://127.0.0.1:4173/](http://127.0.0.1:4173/) để chơi và nhấn **Ctrl + C** trong terminal để dừng. Bản cục bộ lưu riêng trên trình duyệt. Để tiếp tục từ bản web, hãy chuyển mã trong **Cài đặt → Bản lưu**.
 
+## Cập nhật website từ GitHub
+
+Mỗi lần đẩy mã hoặc gộp thay đổi vào nhánh `main` của `Tomoe888/hen-em-duoi-vom-hoa`, [Publish game](https://github.com/Tomoe888/hen-em-duoi-vom-hoa/actions/workflows/publish.yml) sẽ kiểm tra truyện, bản dịch và các tệp game. Khi hoàn tất, tải lại [trang chơi](https://elysiaedenstory.dpdns.org/). Các nhánh thử và bản fork không phát hành lên tên miền này.
+
+1. Trước khi sửa, chọn **Pull** trong VS Code. Sau khi sửa trong `web/`, chạy thử bằng F5, rồi **Commit** và **Push**. Nếu hai người đang sửa cùng một tệp, hãy dùng nhánh riêng và mở pull request.
+2. Xem hai bước **check** và **publish** trong Actions. Nếu kiểm thử hoặc tải tệp thất bại trước khi chuyển phiên bản, trang vẫn phục vụ bản trước. Có thể chạy lại tác vụ lỗi mạng bằng **Re-run failed jobs**. Nếu muốn hoàn tác thay đổi đã lên web, tạo commit **Revert** trên `main`.
+3. Đối chiếu trường `sha` ở [bản đang chạy](https://elysiaedenstory.dpdns.org/api/release) với commit trên GitHub. Nếu bước kiểm tra sau khi phát hành gặp lỗi, hãy xem mã này trước khi chạy lại.
+
+Quy trình tự cập nhật nội dung, hình ảnh, âm thanh và mã phía trình duyệt trong `web/` theo các định dạng ở `scripts/types.mjs`. Dùng tên tệp không dấu, không có khoảng trắng, tối đa 8 MB mỗi tệp. Tài khoản, API nhật ký, cơ sở dữ liệu và mã máy chủ trong `worker/` vẫn do chủ trang triển khai riêng trên Sites. Chỉ cấp quyền đẩy lên `main` cho người bạn tin tưởng vì mã web chạy trong trình duyệt người chơi.
+
+GitHub cấp chứng thực OIDC ngắn hạn cho mỗi lần phát hành. Máy chủ kiểm tra kho, nhánh, quy trình, mã commit và nội dung gửi lên trước khi đổi bản đang chạy. Không cần lưu khóa triển khai trong kho. Khi đổi tên kho, miền hoặc tệp quy trình, cần cập nhật cấu hình đồng bộ trên cả GitHub và Sites.
+
 ## Điều khiển
 
 - Nhấn **F**, **Enter** hoặc **phím cách** để đọc tiếp. Khi có lựa chọn, bấm **1** hoặc **2**, hoặc chọn trực tiếp câu trả lời.
