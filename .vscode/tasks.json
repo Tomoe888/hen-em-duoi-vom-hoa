@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Hẹn Em Dưới Vòm Hoa • Xuất 13 mẫu pixel",
+      "type": "process",
+      "command": "${execPath}",
+      "args": ["scripts/export-pixels.mjs"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "ELECTRON_RUN_AS_NODE": "1", "NODE_OPTIONS": "" }
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Hẹn Em Dưới Vòm Hoa • Kiểm tra mọi lựa chọn",
+      "type": "process",
+      "command": "${execPath}",
+      "args": ["scripts/check-story.mjs"],
+      "options": {
+        "cwd": "${workspaceFolder}",
+        "env": { "ELECTRON_RUN_AS_NODE": "1", "NODE_OPTIONS": "" }
+      },
+      "problemMatcher": []
+    }
+  ]
+}

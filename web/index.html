@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Hẹn Em Dưới Vòm Hoa · Elysia &amp; Eden</title>
+  <meta name="theme-color" content="#281c3c">
+  <meta name="description" content="Mười tấm phim, mười chương truyện pixel từ buổi hẹn đầu tiên của Elysia và Eden đến đám cưới bên hồ.">
+  <link rel="icon" href="art/duet.svg">
+  <link rel="stylesheet" href="type.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="story.js"></script>
+  <script defer src="lakeside.js"></script>
+  <script defer src="scene.js"></script>
+  <script defer src="guests-top.js"></script>
+  <script defer src="guests-bottom.js"></script>
+  <script defer src="wedding.js"></script>
+  <script defer src="music.js"></script>
+  <script defer src="journal-storage.js"></script>
+  <script defer src="english.js"></script>
+  <script defer src="account-journal.js"></script>
+  <script defer src="pattern.js"></script>
+  <script defer src="surround.js"></script>
+  <script defer src="viewport.js"></script>
+  <script defer src="film.js"></script>
+  <script defer src="moments.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="book" viewBox="0 0 20 20"><path d="M2 2h6v1h4V2h6v2h2v13h-7v1H7v-1H0V4h2zm0 2v11h5v1h2V5H7V4zm16 0h-5v1h-2v11h2v-1h5z" fill-rule="evenodd"/></symbol>
+  <symbol id="music" viewBox="0 0 20 20"><path d="M5 4h4V3h4V2h5v12h-1v1h-4v-1h-1v-3h1v-1h3V6h-3v1H9v1H7v8H6v1H2v-1H1v-3h1v-1h3z"/></symbol>
+  <symbol id="gear" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8 0h4v3h2V2h3v1h1v3h-1v2h3v4h-3v2h1v3h-1v1h-3v-1h-2v3H8v-3H6v1H3v-1H2v-3h1v-2H0V8h3V6H2V3h1V2h3v1h2zM8 6v1H7v1H6v4h1v1h1v1h4v-1h1v-1h1V8h-1V7h-1V6z"/></symbol>
+  <symbol id="pin" viewBox="0 0 16 18"><path fill-rule="evenodd" d="M5 1h6v1h2v2h1v6h-1v2h-2v2H9v2H7v-2H5v-2H3v-2H2V4h1V2h2zm1 4v4h4V5z"/></symbol>
+  <symbol id="arrow" viewBox="0 0 16 16"><path d="M3 1h3v2h3v2h3v2h2v2h-2v2H9v2H6v2H3z"/></symbol>
+  <symbol id="inspect" viewBox="0 0 16 16"><path fill-rule="evenodd" d="M3 0h6v1h2v2h1v6h-1v1h1v1h2v2h2v3h-3v-2h-2v-2h-1v-1H9v1H3v-1H1V9H0V3h1V1h2zm0 3v6h6V3z"/></symbol>
+  <symbol id="heart" viewBox="0 0 13 11"><path d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-2v1H9v2H8v1H7v1H6v-1H5V9H4V7H2V6H0V2h1V1h1z"/></symbol>
+</svg>
+<main aria-label="Hẹn Em Dưới Vòm Hoa">
+  <div id="stage">
+    <canvas id="world" width="400" height="225" role="img" aria-label="Bến hồ"></canvas>
+  </div>
+  <div id="explore" role="group" aria-label="Tương tác trong cảnh" hidden>
+    <button id="left-item" aria-keyshortcuts="Q"><svg aria-hidden="true"><use href="#inspect"/></svg></button>
+    <button id="talk" aria-keyshortcuts="E"><svg aria-hidden="true"><use href="#heart"/></svg></button>
+    <button id="right-item" aria-keyshortcuts="R"><svg aria-hidden="true"><use href="#inspect"/></svg></button>
+  </div>
+  <nav aria-label="Trình đơn">
+    <button id="album" title="Nhật ký" aria-label="Nhật ký" aria-keyshortcuts="J" aria-haspopup="dialog" aria-controls="panel" aria-expanded="false"><svg><use href="#book"/></svg></button>
+    <button id="options" title="Cài đặt" aria-label="Cài đặt" aria-keyshortcuts="Escape" aria-haspopup="dialog" aria-controls="panel" aria-expanded="false"><svg><use href="#gear"/></svg></button>
+  </nav>
+  <div id="warning" role="alert" hidden></div>
+  <div id="dock">
+    <section id="dialogue" aria-label="Hội thoại" aria-keyshortcuts="F Enter Space">
+      <div class="portrait"><canvas id="portrait" width="32" height="32" aria-hidden="true"></canvas></div>
+      <div id="speech" aria-live="polite" aria-atomic="true"><h2 id="speaker"></h2><p id="words">Đang lắp phim vào máy ảnh…</p></div>
+      <button id="leave-moment" aria-label="Trở về câu chuyện" title="Trở về câu chuyện" hidden>×</button>
+      <div id="choices" hidden></div>
+      <div id="end" hidden>
+        <button id="photo">Lưu ảnh cưới</button>
+        <button id="wedding-gif" aria-live="polite">Lưu ảnh cưới GIF</button>
+        <button id="encore">Xem lại lễ cưới</button><button id="again">Chơi lại</button>
+      </div>
+    </section>
+  </div>
+  <noscript>Hãy bật JavaScript trong trình duyệt để chơi.</noscript>
+</main>
+
+<dialog id="panel" aria-labelledby="panel-title">
+  <div class="top"><h2 id="panel-title"></h2><button id="dismiss" aria-label="Đóng">×</button></div>
+  <section id="memories" hidden>
+    <div class="chapter-summary">
+      <span><svg><use href="#pin"/></svg><span id="place"></span> · <span id="moment"></span></span>
+      <span id="progress" role="img"></span>
+    </div>
+    <div class="actions">
+      <button id="resume" hidden>Về hiện tại</button>
+      <button id="wishes" hidden><svg><use href="#heart"/></svg>Lời chúc</button>
+      <button id="cast-link"><svg><use href="#heart"/></svg>Gặp 13 Anh Kiệt</button>
+    </div>
+    <p class="film-summary">Chọn chương để đọc lại.<b id="film-count"></b></p>
+    <div class="list" id="chapters"></div>
+  </section>
+  <section id="cast" hidden>
+    <div class="cast-art">
+      <span class="face" id="original"></span>
+      <canvas width="48" height="72" id="sprite" role="img" aria-label="Tạo hình pixel"></canvas>
+    </div>
+    <div class="cast-pager">
+      <button id="previous-actor" aria-label="Nhân vật trước"><svg><use href="#arrow"/></svg></button>
+      <h2 id="actor-name" aria-live="polite"></h2>
+      <button id="next-actor" aria-label="Nhân vật sau"><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div id="cast-tabs"></div>
+    <div class="actions cast-actions"><button id="back-to-album">Về nhật ký</button><button id="open-pattern">Lưới pixel</button></div>
+  </section>
+  <section id="pattern" hidden>
+    <div class="cast-pager">
+      <button id="prev-pattern" aria-label="Mẫu trước"><svg><use href="#arrow"/></svg></button>
+      <b id="pattern-name" aria-live="polite"></b>
+      <button id="next-pattern" aria-label="Mẫu sau"><svg><use href="#arrow"/></svg></button>
+    </div>
+    <div class="actions grid-tools">
+      <button id="back-to-cast">Quay lại</button><button id="zoom" aria-pressed="false">Phóng to</button>
+      <button id="save-pattern">Tải lưới PNG</button><button id="save-pixel">Tải hình PNG</button>
+    </div>
+    <div id="paper" tabindex="0" aria-label="Bảng ô màu có thể cuộn"><canvas id="chart" role="img"></canvas></div>
+    <p>Số trên mỗi ô khớp với bảng màu dưới hình. Ô trống là nền trong suốt.</p>
+  </section>
+  <section id="friends" hidden><p>Chọn tên một người bạn để nghe lời chúc.</p><div class="list" id="names"></div></section>
+  <section id="prefs" hidden>
+    <h3 id="language-title"><span lang="vi">Ngôn ngữ</span> / <span lang="en">Language</span></h3>
+    <div role="group" aria-labelledby="language-title" class="language-switch">
+      <button type="button" id="language-vi" lang="vi" aria-pressed="true">Tiếng Việt</button>
+      <button type="button" id="language-en" lang="en" aria-pressed="false">English</button>
+    </div>
+    <h3>Âm thanh và hình ảnh</h3>
+    <div class="actions">
+      <button id="sound" aria-pressed="false"><svg><use href="#music"/></svg><span id="sound-label">Bật nhạc piano</span></button>
+      <button id="fullscreen">Toàn màn hình</button>
+    </div>
+    <h3>Điều khiển</h3>
+    <div class="shortcuts">
+      <span><kbd>WASD</kbd> / <kbd>↑ ← ↓ →</kbd></span><span>Di chuyển Elysia hoặc chọn khách trong lễ cưới</span>
+      <span><kbd>E</kbd></span><span>Trò chuyện với Eden, kể cả qua điện thoại</span>
+      <span><kbd>Q</kbd> / <kbd>R</kbd></span><span>Khám phá đồ vật bên trái / phải</span>
+      <span>Chuột hoặc chạm</span><span>Chọn trái tim, kính lúp, nhân vật hoặc đồ vật. Chạm vào lời thoại để đọc tiếp.</span>
+      <span><kbd>F</kbd> / <kbd>Enter</kbd></span><span>Đọc tiếp hoặc trở về sau lời chúc</span>
+      <span><kbd>Phím cách</kbd></span><span>Đọc tiếp như phím F</span>
+      <span><kbd>1</kbd> <kbd>2</kbd></span><span>Chọn lời đáp</span>
+      <span><kbd>J</kbd></span><span>Mở hoặc đóng nhật ký</span>
+      <span><kbd>Esc</kbd></span><span>Cài đặt, đóng hoặc trở về</span>
+    </div>
+    <h3>Bản lưu</h3>
+    <p id="saved" role="status"></p>
+    <p id="account-status"></p>
+    <div class="actions">
+      <span id="journal-email"></span>
+      <a id="journal-sign-in" href="/signin-with-chatgpt?return_to=%2F" target="_top" hidden>Đăng nhập bằng email</a>
+      <a id="journal-sign-out" href="/signout-with-chatgpt?return_to=%2F" target="_top" hidden>Đăng xuất</a>
+      <button id="journal-copy-guest" hidden>Chép bản khách</button>
+      <button id="journal-retry" hidden>Thử lưu lại</button>
+      <button id="journal-use-cloud" hidden>Dùng bản trên tài khoản</button>
+      <button id="journal-keep-local" hidden>Lưu bản đang chơi</button>
+    </div>
+    <label for="code">Mã tiến trình</label>
+    <div class="code"><input id="code" spellcheck="false" autocomplete="off" maxlength="32"><button id="copy-code">Sao chép</button></div>
+    <p id="notice" role="status"></p>
+    <div class="actions"><button id="import">Nhập mã</button><button id="restart">Chơi lại từ đầu</button></div>
+    <p class="credit">Hẹn Em Dưới Vòm Hoa · Một câu chuyện do người hâm mộ sáng tác về Elysia và Eden.</p>
+  </section>
+</dialog>
+</body>
+</html>

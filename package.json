@@ -1,0 +1,10 @@
+{
+  "name": "hen-em-duoi-vom-hoa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "node scripts/check-story.mjs && node scripts/check-language.mjs",
+    "build": "node scripts/build.mjs"
+  }
+}

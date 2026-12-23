@@ -1,0 +1,12 @@
+/dist/
+node_modules/
+.openai/
+.env*
+*.pem
+*.p12
+*.key
+*.log
+*.zip
+.DS_Store
+.bangiao/
+*MaNhatKy*.txt
