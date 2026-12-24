@@ -31,6 +31,10 @@ Mở [http://127.0.0.1:4173/](http://127.0.0.1:4173/) để chơi và nhấn **C
 
 Mỗi lần đẩy mã hoặc gộp thay đổi vào nhánh `main` của `Tomoe888/hen-em-duoi-vom-hoa`, [Publish game](https://github.com/Tomoe888/hen-em-duoi-vom-hoa/actions/workflows/publish.yml) sẽ kiểm tra truyện, bản dịch và các tệp game. Khi hoàn tất, tải lại [trang chơi](https://elysiaedenstory.dpdns.org/). Các nhánh thử và bản fork không phát hành lên tên miền này.
 
+Nếu hai người đẩy mã gần nhau, GitHub xếp các lượt chạy vào hàng chờ. Lượt đang chạy tiếp tục đến khi xong. Khi máy chủ phát hiện hai lượt cùng ghi, quy trình sẽ thử lại tối đa ba lần và giữ nguyên bản có số lượt cao hơn. Người đang chơi vẫn đọc được phiên bản đã mở, kể cả khi xem ảnh nhân vật hoặc xuất GIF sau khi bản mới lên web.
+
+Khi kho lưu trữ tạm thời mất kết nối, trang có thể mở bản dự phòng với bộ tệp đi kèm. Hãy tải lại sau khi kết nối phục hồi để nhận bản mới nhất.
+
 1. Trước khi sửa, chọn **Pull** trong VS Code. Sau khi sửa trong `web/`, chạy thử bằng F5, rồi **Commit** và **Push**. Nếu hai người đang sửa cùng một tệp, hãy dùng nhánh riêng và mở pull request.
 2. Xem hai bước **check** và **publish** trong Actions. Nếu kiểm thử hoặc tải tệp thất bại trước khi chuyển phiên bản, trang vẫn phục vụ bản trước. Có thể chạy lại tác vụ lỗi mạng bằng **Re-run failed jobs**. Nếu muốn hoàn tác thay đổi đã lên web, tạo commit **Revert** trên `main`.
 3. Đối chiếu trường `sha` ở [bản đang chạy](https://elysiaedenstory.dpdns.org/api/release) với commit trên GitHub. Nếu bước kiểm tra sau khi phát hành gặp lỗi, hãy xem mã này trước khi chạy lại.

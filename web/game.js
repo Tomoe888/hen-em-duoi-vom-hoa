@@ -1,8 +1,9 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  // Resolve portraits beside this script, even if a new release goes live mid-story.
-  const portraitRoot = new URL('art/portraits/', document.currentScript.src);
+  // Keep every lazy load on this tab's release, including offline fallback pages.
+  const gameRoot = new URL('.', document.currentScript.src);
+  const portraitRoot = new URL('art/portraits/', gameRoot);
   const { t, message, bind } = window.gameLanguage;
   const story = window.romance;
   const music = window.dateMusic;
@@ -532,7 +533,7 @@
     progress(0);
     try {
       const photo = weddingPhoto(true);
-      const { encodeWedding } = await import('./wedding-gif.js');
+      const { encodeWedding } = await import(new URL('wedding-gif.js', gameRoot).href);
       const url = URL.createObjectURL(await encodeWedding(photo, progress));
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       downloadPhoto(url, 'gif');
