@@ -67,6 +67,29 @@ async function journal(request, url, db) {
   return json(saved);
 }
 
+const bundlePrefix = '/_bundle/' + bundleId + '/';
+function bundledFile(request, path, pinned = false) {
+  if (!Object.hasOwn(assets, path)) {
+    return new Response('Không tìm thấy trang.', { status: 404, headers: { 'Cache-Control': 'no-store' } });
+  }
+  const asset = assets[path];
+  const html = path.endsWith('.html');
+  const headers = {
+    'Content-Type': asset.type,
+    'Cache-Control': html ? 'no-store' : pinned ? 'public, max-age=31536000, immutable' : 'no-cache',
+    'X-Content-Type-Options': 'nosniff'
+  };
+  if (!html) {
+    headers.ETag = asset.etag;
+    if (request.headers.get('If-None-Match') === asset.etag) return new Response(null, { status: 304, headers });
+  }
+  if (request.method === 'HEAD') return new Response(null, { headers });
+  const bytes = bytesOf(asset.encoded);
+  return new Response(html
+    ? pinPage(decoder.decode(bytes), bundlePrefix, file => Object.hasOwn(assets, '/' + file))
+    : bytes, { headers });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -86,30 +109,22 @@ export default {
       return new Response(null, { status: 405, headers: { Allow: 'GET, HEAD' } });
     }
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
+    // These URLs must never consult live storage, even after it recovers.
+    if (path.startsWith('/_bundle/')) {
+      if (!path.startsWith(bundlePrefix)) return new Response(null, { status: 404, headers: { 'Cache-Control': 'no-store' } });
+      return bundledFile(request, path.slice(bundlePrefix.length - 1), true);
+    }
     if (env.BUCKET && path !== '/don-ban-cu.html') {
       try {
         const response = await releasedFile(request, env.BUCKET, path);
         if (response) return response;
       } catch {
-        // The bundled release remains playable if storage is unavailable.
-        if (path.startsWith('/_game/')) return new Response(null, { status: 503 });
+        // Only a fresh page may switch to the bundled release.
+        if (path.startsWith('/_game/') || !path.endsWith('.html')) {
+          return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store', 'Retry-After': '5' } });
+        }
       }
     }
-    const asset = Object.hasOwn(assets, path) ? assets[path] : null;
-    if (!asset) return new Response('Không tìm thấy trang.', { status: 404 });
-    const headers = {
-      'Content-Type': asset.type,
-      'Cache-Control': 'public, max-age=0, must-revalidate',
-      'X-Content-Type-Options': 'nosniff',
-      ETag: asset.etag,
-    };
-    if (request.headers.get('If-None-Match') === asset.etag) {
-      return new Response(null, { status: 304, headers });
-    }
-    if (request.method === 'HEAD') return new Response(null, { headers });
-    const raw = atob(asset.encoded);
-    const bytes = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-    return new Response(bytes, { headers });
+    return bundledFile(request, path);
   },
 };

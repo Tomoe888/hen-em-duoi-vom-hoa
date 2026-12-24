@@ -45,6 +45,17 @@ if (env.GITHUB_REPOSITORY !== 'Tomoe888/hen-em-duoi-vom-hoa' || env.GITHUB_REF !
   throw Error('Publish only from GitHub Actions on main.');
 }
 
+class PublishError extends Error {
+  constructor(status, reason) {
+    super('Publish: ' + status + ' ' + reason);
+    this.status = status;
+    this.reason = reason;
+  }
+}
+const run = Number(env.GITHUB_RUN_NUMBER);
+if (!Number.isSafeInteger(run) || run < 1) throw Error('Missing workflow run number.');
+const stale = 'newer version already published';
+
 // The identity token is bound to a single message. Never log it or persist it.
 async function send(payload) {
   const body = JSON.stringify(payload);
@@ -62,7 +73,7 @@ async function send(payload) {
   });
   if (!response.ok) {
     const reason = await response.json().catch(() => ({}));
-    throw Error('Publish: ' + response.status + ' ' + (reason.error ?? 'unexpected response'));
+    throw new PublishError(response.status, reason.error ?? 'unexpected response');
   }
   return response.json();
 }
@@ -70,42 +81,59 @@ async function retry(operation) {
   for (let n = 0; ; n++) {
     try { return await operation(); }
     catch (e) {
-      if (n === 3 || e.message.startsWith('Publish: 4')) throw e;
+      // Another publish won the conditional write. A new request reads the
+      // current ETag and compares run numbers before trying to advance it.
+      const conflict = e.status === 409 && e.reason === 'release changed';
+      if (n === 3 || (e.status >= 400 && e.status < 500 && !conflict)) throw e;
       console.warn(e.message);
-      await delay(2000 * 2 ** n);
+      await delay(1000 * 2 ** n + Math.random() * 500);
     }
   }
 }
-const previous = await retry(async () => {
+async function getLive() {
   const res = await fetch(endpoint, { redirect: 'error', signal: AbortSignal.timeout(15000) });
-  if (!res.ok) throw Error('Get release: ' + res.status);
-  return res.json();
-});
-if (Number(env.GITHUB_RUN_NUMBER) < previous.run) throw Error('A newer release is already live.');
-const known = new Set(Object.values(previous.files));
-let batch = {}, size = 0;
-async function flush() {
-  if (!size && !Object.keys(batch).length) return;
-  await retry(() => send({ upload: batch }));
-  console.log('Uploaded ' + Object.keys(batch).length + ' assets (' + size + ' bytes)');
-  batch = {};
-  size = 0;
+  if (!res.ok) throw new PublishError(res.status, 'get release');
+  const live = await res.json();
+  if (run < live.run) throw new PublishError(409, stale);
+  return live;
 }
-for (const [digest, bytes] of blobs) {
-  if (known.has(digest)) continue;
-  if (size + bytes.length > 3000000 || Object.keys(batch).length >= 24) await flush();
-  batch[digest] = bytes.toString('base64');
-  size += bytes.length;
+
+async function publish() {
+  const previous = await retry(getLive);
+  const known = new Set(Object.values(previous.files));
+  let batch = {}, size = 0;
+  async function flush() {
+    if (!size && !Object.keys(batch).length) return;
+    await retry(() => send({ upload: batch }));
+    console.log('Uploaded ' + Object.keys(batch).length + ' assets (' + size + ' bytes)');
+    batch = {};
+    size = 0;
+  }
+  for (const [digest, bytes] of blobs) {
+    if (known.has(digest)) continue;
+    if (size + bytes.length > 3000000 || Object.keys(batch).length >= 24) await flush();
+    batch[digest] = bytes.toString('base64');
+    size += bytes.length;
+  }
+  await flush();
+  const release = await retry(() => send({ files }));
+  if (release.sha !== env.GITHUB_SHA) throw Error('Unexpected release.');
+  await retry(async () => {
+    const live = await getLive();
+    if (live.sha !== release.sha || live.run !== run) throw Error('Waiting for the release manifest.');
+    const html = await fetch(origin + '/', { signal: AbortSignal.timeout(15000), redirect: 'error' });
+    if (!html.ok || !(await html.text()).includes('/_game/' + release.sha + '/game.js'))
+      throw Error('New release not visible on public domain yet.');
+    const response = await fetch(origin + '/_game/' + release.sha + '/game.js', { signal: AbortSignal.timeout(15000) });
+    if (!response.ok || sha256(new Uint8Array(await response.arrayBuffer())) !== files['game.js'])
+      throw Error('Public game.js does not match the commit.');
+  });
+  console.log('Live at ' + origin + ' · ' + release.sha + ' · run ' + run);
 }
-await flush();
-const release = await retry(() => send({ files }));
-if (release.sha !== env.GITHUB_SHA) throw Error('Unexpected release.');
-await retry(async () => {
-  const html = await fetch(origin + '/', { signal: AbortSignal.timeout(15000), redirect: 'error' });
-  if (!html.ok || !(await html.text()).includes('/_game/' + release.sha + '/game.js'))
-    throw Error('New release not visible on public domain yet.');
-  const response = await fetch(origin + '/_game/' + release.sha + '/game.js', { signal: AbortSignal.timeout(15000) });
-  if (!response.ok || sha256(new Uint8Array(await response.arrayBuffer())) !== files['game.js'])
-    throw Error('Public game.js does not match the commit.');
-});
-console.log('Live at ' + origin + ' · ' + release.sha);
+
+try {
+  await publish();
+} catch (e) {
+  if (e.status !== 409 || e.reason !== stale) throw e;
+  console.log('::notice::A newer release superseded run ' + run + '. Keeping the newer version.');
+}

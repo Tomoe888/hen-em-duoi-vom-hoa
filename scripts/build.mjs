@@ -19,8 +19,11 @@ for (const name of (await readdir(web, { recursive: true })).sort()) {
 
 const worker = await readFile(new URL('worker/index.js', root), 'utf8');
 const release = await readFile(new URL('worker/release.js', root), 'utf8');
+const bundleId = createHash('sha256').update(JSON.stringify(
+  Object.entries(assets).map(([path, asset]) => [path, asset.etag])
+)).digest('hex');
 const output = 'const assets = ' + JSON.stringify(assets) + ';\nconst assetTypes = ' +
-  JSON.stringify(types) + ';\n' + release + '\n' + worker;
+  JSON.stringify(types) + ';\nconst bundleId = ' + JSON.stringify(bundleId) + ';\n' + release + '\n' + worker;
 await mkdir(new URL('dist/server/', root), { recursive: true });
 await writeFile(new URL('dist/server/index.js', root), output);
 console.log('Built ' + Object.keys(assets).length + ' assets (' + gzipSync(output).length + ' bytes compressed).');

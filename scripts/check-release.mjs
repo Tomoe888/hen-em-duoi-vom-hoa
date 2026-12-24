@@ -42,7 +42,10 @@ globalThis.fetch = async (url, options) => {
   if (u.href === issuer + '/.well-known/jwks') {
     return Response.json({ keys: [{...publicKey.export({format:'jwk'}), kid:'test'}] });
   }
-  if (u.origin === 'https://test.invalid') return Response.json({value:proof(u.searchParams.get('audience'))});
+  if (u.origin === 'https://test.invalid') {
+    const { GITHUB_SHA: id, GITHUB_RUN_NUMBER: run_number } = process.env;
+    return Response.json({value:proof(u.searchParams.get('audience'),{sha:id,workflow_sha:id,run_number})});
+  }
   assert.equal(u.origin, base);
   return worker.fetch(new Request(u,options), { BUCKET: bucket });
 };
@@ -67,12 +70,17 @@ Object.assign(process.env, {
   ACTIONS_ID_TOKEN_REQUEST_TOKEN:'test'
 });
 const log = console.log;
-try {
-  console.log = (...args) => log('[simulation]', ...args);
-  await import('./deploy.mjs');
-} finally {
-  console.log = log;
+async function simulate(run) {
+  process.env.GITHUB_SHA = run === 2 ? sha : run.toString(16).padStart(40, '0');
+  process.env.GITHUB_RUN_NUMBER = String(run);
+  try {
+    console.log = (...args) => log('[simulation]', ...args);
+    await import('./deploy.mjs?run=' + run);
+  } finally {
+    console.log = log;
+  }
 }
+await simulate(2);
 const first = await (await fetch(route)).json();
 assert.equal(first.sha, sha);
 for (const [name,hash] of Object.entries(first.files)) {
@@ -81,9 +89,9 @@ for (const [name,hash] of Object.entries(first.files)) {
   if (!name.endsWith('.html')) assert.equal(digest(Buffer.from(await res.arrayBuffer())),hash,name);
 }
 const next = 'd'.repeat(40);
-const post = (x, run) => {
+const post = (x, run, id = next) => {
   const body = JSON.stringify(x);
-  return api(body,proof(route+'#'+digest(body),{sha:next, workflow_sha:next,run_number:String(run)}));
+  return api(body,proof(route+'#'+digest(body),{sha:id, workflow_sha:id,run_number:String(run)}));
 };
 assert.equal((await post({files:first.files}, 1)).status,409);
 const change = 'console.log("updated");';
@@ -95,3 +103,78 @@ assert.equal(await (await fetch(base+'/game.js')).text(),change);
 assert.notEqual(await (await fetch(base+'/_game/'+sha+'/game.js')).text(),change);
 assert.equal((await fetch(base+'/api/journal?story=2')).status,401);
 console.log('PASS mock releases: authentication, missing files, atomic switch, pinned reads, stale run and journal isolation.');
+
+// Only the HTML request loses storage. All its dependencies must keep loading
+// from the bundled version after recovery, even with a different live game.js.
+const normalGet = bucket.get;
+let reads = 0;
+bucket.get = key => {
+  reads++;
+  if (reads === 1) throw Error('Temporary storage outage');
+  return normalGet(key);
+};
+const fallback = await fetch(base, { headers:{'If-None-Match':'"' + first.files['index.html'] + '"'} });
+assert.equal(fallback.status, 200);
+assert.equal(fallback.headers.get('Cache-Control'), 'no-store');
+const page = await fallback.text();
+const prefix = page.match(/src="(\/_bundle\/[0-9a-f]{64}\/)game\.js"/)?.[1];
+assert.ok(prefix);
+assert.match(page, /href="#book"/);
+assert.match(page, /href="\/signin-with-chatgpt/);
+for (const [, file] of page.matchAll(/\b(?:src|href)="([^"#]+)"/g)) {
+  if (file.startsWith('/signin-') || file.startsWith('/signout-')) continue;
+  assert.ok(file.startsWith(prefix), file);
+  const res = await fetch(base+file);
+  assert.equal(res.status, 200, file);
+  assert.equal(digest(Buffer.from(await res.arrayBuffer())), first.files[file.slice(prefix.length)], file);
+}
+for (const file of ['wedding-gif.js','art/portraits/eden.png','fonts/lora/files/lora-latin-wght-normal.woff2']) {
+  const res = await fetch(base + prefix + file);
+  assert.equal(digest(Buffer.from(await res.arrayBuffer())), first.files[file], file);
+}
+assert.equal(reads, 1, 'Bundled assets must bypass storage');
+assert.equal((await fetch(base + '/_bundle/' + bad + '/game.js')).status,404);
+assert.equal(await (await fetch(base+'/game.js')).text(),change);
+bucket.get = () => { throw Error('Still offline'); };
+assert.equal((await fetch(base + '/game.js')).status,503);
+assert.equal((await fetch(base + '/_game/' + next + '/game.js')).status,503);
+assert.equal((await fetch(base + prefix + 'game.js', {method:'HEAD'})).status,200);
+bucket.get = normalGet;
+assert.ok((await (await fetch(base)).text()).includes('/_game/' + next + '/game.js'));
+console.log('PASS isolated fallback and recovery, including portraits, fonts and lazy module.');
+
+// Force a real conditional write failure inside the mock bucket, exercising
+// the same client retry loop and Worker as an actual push.
+const normalPut = bucket.put;
+const active = async () => (await (await fetch(route)).json()).run;
+async function race(run, other) {
+  let writes = 0;
+  bucket.put = async (key, value, options) => {
+    if (key === 'game/live' && JSON.parse(value).run === run && ++writes === 1) {
+      const intervening = await post({files:first.files}, other, other.toString(16).padStart(40,'0'));
+      assert.equal(intervening.status,200);
+    }
+    return normalPut(key, value, options);
+  };
+  try { await simulate(run); } finally { bucket.put = normalPut; }
+  assert.equal(await active(), Math.max(run,other));
+  assert.equal(writes, run > other ? 2 : 1);
+}
+await race(5,4);
+await race(6,7);
+const normalFetch = globalThis.fetch;
+for (const [run,status] of [[8,401],[9,409],[10,422]]) {
+  let attempts = 0;
+  globalThis.fetch = async (url, options) => {
+    if (url === route && options?.method === 'POST') {
+      attempts++;
+      return Response.json({error:'unexpected rejection'}, {status});
+    }
+    return normalFetch(url,options);
+  };
+  try { await assert.rejects(simulate(run), e => e.status === status); }
+  finally { globalThis.fetch = normalFetch; }
+  assert.equal(attempts,1);
+}
+assert.equal(await active(),7);
+console.log('PASS competing promotions in both orders, stale run protection and permanent errors.');

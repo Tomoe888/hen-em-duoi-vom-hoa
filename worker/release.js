@@ -110,6 +110,14 @@ async function release(request, bucket) {
   return reply(200, { sha: claims.sha });
 }
 
+// Keep fragments, external links and account routes intact. Stylesheets and
+// scripts resolve their own relative assets under this same version prefix.
+function pinPage(page, prefix, hasFile) {
+  return page.replace(/(\s(?:src|href)\s*=\s*)(["'])(?:\.\/|\/)?([^"'?#]+)([?#][^"']*)?\2/gi,
+    (original, attr, quote, file, suffix) => hasFile(file)
+      ? attr + quote + prefix + file + (suffix ?? '') + quote : original);
+}
+
 async function releasedFile(request, bucket, path) {
   const pinned = /^\/_game\/([0-9a-f]{40})\/(.+)$/.exec(path);
   const name = pinned ? pinned[2] : path.slice(1);
@@ -136,7 +144,6 @@ async function releasedFile(request, bucket, path) {
   // Pin script/style URLs so an in-flight page cannot mix two releases.
   // Do not set <base>: it breaks SVG fragment links and account navigation.
   const page = bundled ? decoder.decode(bytesOf(local.encoded)) : await object.text();
-  const pinnedPage = page.replace(/\b(src|href)="([^"]+)"/g, (full, attr, file) =>
-    Object.hasOwn(files, file) ? attr + '="/_game/' + sha + '/' + file + '"' : full);
+  const pinnedPage = pinPage(page, '/_game/' + sha + '/', file => Object.hasOwn(files, file));
   return new Response(pinnedPage, { headers });
 }
