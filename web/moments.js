@@ -51,8 +51,8 @@ window.dateMoments = (() => {
       prop('Rót thêm trà',290,98,'steam','Chén của chị nguội mất rồi. Em thay trà mới nhé?',
         'Cho chị thêm một ít nước nóng thôi. Vẫn còn thơm mùi vỏ quýt em vừa thả vào.'),
     ],[
-      prop('Gõ thử bát sứ',132,94,'notes','Ting! Chị nghe xem, chiếc bát này có hát đúng tông không?',
-        'Hơi cao một chút. Nếu sáng nào em cũng gõ thế để gọi chị dậy, chắc chị sẽ quen nhanh thôi.'),
+      {...prop('Gõ thử bát sứ',121,91,'notes','Ting! Chị nghe xem, chiếc bát này có hát đúng tông không?',
+        'Hơi cao một chút. Nếu sáng nào em cũng gõ thế để gọi chị dậy, chắc chị sẽ quen nhanh thôi.'), radius:25},
       talk('Ellie, em xoay cái bát này đến vòng thứ tư rồi. Em tìm gì thế?',
         ['Khoe hình vẽ','Em tìm mặt đẹp nhất để quay về phía chị. Còn em thì góc nào cũng đẹp rồi ♪','Thật à? Chị thì thích góc này. Ngay lúc em ngẩng lên xem chị có cười không ấy.'],
         ['Đo bằng tay','Em thử xem tay chị ôm chiếc bát này có vừa không. Mùa đông ăn súp phải ấm cả hai tay chứ.','Thử thế này nhé. Tay chị ôm bát, tay em ôm tay chị. Ừm… ấm hơn hẳn.']),

@@ -17,6 +17,8 @@
     new URLSearchParams(location.search).get('thu') === '1';
   const slot = trial ? 'film:preview' : 'film:current';
   const weddingPart = story.scenes.findIndex(s => s.place === 'wedding');
+  const bowlPrompt = story.lines.findIndex(l => l.part === 5 && l.choices);
+  const photoAt = story.scenes.map((_, part) => story.lines.findIndex(l => l.part === part && l.photo));
   const firstLine = part => story.lines.findIndex(l => l.part === part);
   let actor, liveActor;
   let positionKey, lastPosition;
@@ -129,7 +131,7 @@
       if (friend) return listen(friend.name);
     }
     if (guest) return;
-    const i=spots.findIndex((s,k)=>Math.abs(s.x-x)<(k===1?24:18) && Math.abs(s.y-y)<(k===1?32:16));
+    const i=spots.findIndex((s,k)=>Math.abs(s.x-x)<(s.radius ?? (k===1?24:18)) && Math.abs(s.y-y)<(k===1?32:16));
     if (i>=0) return explore(i);
     if (atWedding()) {
       if (Math.abs(x-200)<48 && Math.abs(y-126)<48) explore(1);
@@ -146,8 +148,12 @@
         party: line.party, flowers: state.answers[0], guest, kiss: line.kiss, ring: line.ring, still: true,
       });
     } else {
-      const pose = { x: actor.x, y: actor.y };
-      window.pixelScene.paint(ctx, time, scene.place, { ...pose, close: line.close, heart: line.heart });
+      window.pixelScene.paint(ctx, time, scene.place, {
+        x: actor.x, y: actor.y, close: line.close, heart: line.heart, chapter: line.part + 1,
+        photographed: viewing() >= photoAt[line.part],
+        // Replaying the market must not reveal the old answer before the question.
+        bowlChoice: viewing() > bowlPrompt ? state.answers[4] : undefined,
+      });
     }
     if (aside) window.dateMoments.paint(ctx,time,aside.item,line.part);
     else if (!guest) spots = window.dateMoments.targets(line.part,actor,line,scene.place);
@@ -174,11 +180,12 @@
   }
   function showLine(returning = false) {
     const prev = scene;
+    const wasClose = line?.close;
     line = story.current({ at: viewing(), answers: state.answers });
     scene = story.scenes[line.part];
     if (replay === null) {
       actor = liveActor;
-    } else if (!aside && !returning && (actor === liveActor || prev !== scene || line.close)) {
+    } else if (!aside && !returning && (actor === liveActor || prev !== scene || (line.close && !wasClose))) {
       // Reading a chapter has its own movement, even within the current scene.
       actor = window.pixelScene.createMotion();
     }
@@ -229,9 +236,6 @@
         b.prepend(n);
         $('choices').append(b);
       });
-    } else if (!guest && !aside && line.choices) {
-      const before = story.lines.slice(0, replay).filter(l => l.choices).length;
-      $('words').textContent += '\n♡ ' + t(line.choices[state.answers[before]]);
     }
     $('resume').hidden = replay === null;
     $('wishes').hidden = Boolean(aside) || !atWedding() || Boolean(choosing);
@@ -317,14 +321,14 @@
     panel.scrollTop = 0;
   }
   $('album').onclick = () => {
-    const photos = story.lines.slice(0, state.at + 1).filter(l => l.photo);
-    $('film-count').textContent = photos.length + ' / ' + story.scenes.length + t(' ảnh');
+    const photos = photoAt.filter(at => at <= state.at).length;
+    $('film-count').textContent = photos + ' / ' + story.scenes.length + t(' ảnh');
     $('chapters').replaceChildren(...story.scenes.map((part, i) => {
       const unlocked = firstLine(i) <= state.at;
       const row = button(t('Chương ') + (i + 1) + ' · ' + (unlocked ? t(part.title) : t('Chưa mở')), () => readFrom(i));
       const shot = document.createElement('canvas');
       shot.setAttribute('aria-hidden', 'true');
-      window.filmAlbum.draw(shot, photos.some(p => p.part === i) ? i : -1, state.answers);
+      window.filmAlbum.draw(shot, photoAt[i] <= state.at ? i : -1, state.answers);
       row.prepend(shot);
       row.disabled = !unlocked;
       const detail = document.createElement('b');
@@ -598,7 +602,7 @@
     } else if (key === 'f' || key === 'enter' || key === ' ') {
       if (key !== 'f' && e.target.closest('button:focus-visible')) return;
       e.preventDefault();
-      if (!e.repeat && key === 'f' && markers.includes(e.target)) e.target.click();
+      if (!e.repeat && key === 'f' && (markers.includes(e.target) || $('choices').contains(e.target))) e.target.click();
       else if (!e.repeat && !aside && line.end && !guest) $('wishes').click();
       else if (!e.repeat) void advance();
     } else if (!e.repeat && (key === '1' || key === '2') && !$('choices').hidden) {

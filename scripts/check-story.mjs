@@ -219,6 +219,30 @@ for (const place of places.slice(0, -2)) {
   checkFrame(ctx => pixelScene.paint(ctx, 2250, place, { close: true, heart: true }));
 }
 
+// Check the cached background separately from the props that vary by save.
+function decor(chapter, bowlChoice, photographed = false) {
+  const marks = [];
+  let layer;
+  checkFrame(g => {
+    const { drawImage, fillRect } = g;
+    g.drawImage = image => { layer = image; drawImage.call(g, image); };
+    g.fillRect = (...rect) => {
+      if (rect[1] < 105) marks.push([g.fillStyle, ...rect]);
+      fillRect.apply(g, rect);
+    };
+    pixelScene.paint(g, 0, scenes[chapter-1].place, { chapter, bowlChoice, photographed });
+  });
+  return { layer, marks };
+}
+const market = decor(1), pottery = decor(6);
+assert.notEqual(market.layer, pottery.layer);
+assert.equal(market.layer, decor(1).layer);
+assert.notDeepEqual(pottery.marks, decor(6, 0).marks);
+assert.notDeepEqual(decor(6, 0).marks, decor(6, 1).marks);
+assert.notDeepEqual(decor(7, 0).marks, decor(7, 1).marks);
+assert.notDeepEqual(decor(7, 0).marks, decor(7, 0, true).marks);
+assert.deepEqual(decor(3).marks, decor(3, 1, true).marks);
+
 // Live scenes change only on input; animated wedding frames belong to file export.
 const game = readFileSync(new URL('game.js',web),'utf8');
 assert.doesNotMatch(game,/\$\(['"](?:portrait|leave-moment)['"]\)|dataset\.moment/);

@@ -103,7 +103,7 @@ window.gameLanguage = (() => {
     "Sau những bữa cơm Chủ nhật": "After many Sunday dinners",
     "Nửa năm sau, Elysia đã biết chỗ mẹ Eden cất tạp dề. Còn Eden biết nhà Elysia chỉ có một chiếc bát ăn mì.": "Six months later, Elysia knows where Eden’s mother keeps her aprons. Eden knows Elysia owns exactly one noodle bowl.",
     "Hôm qua chị xem lại buổi phát mình giữ riêng. Cuối buổi em mời cả nghìn người qua ăn mì. Em định chia bát thế nào?": "I watched the stream we kept private. You invited a thousand people over for noodles at the end. How were we to share that bowl?",
-    "Mẹ xem lại buổi phát mình đã cắt rồi. Nghe em mời cả nhà qua ăn mì, mẹ dặn chị mang bát theo.": "Mom watched the replay we edited. She heard you invite the family over for noodles and told me to bring bowls.",
+    "Mẹ xem lại buổi phát mình đã cắt rồi. Nghe em mời cả nhà qua ăn mì, mẹ dặn chị mang bát theo.": "Mom watched the replay we edited. When she heard you invite the whole chat over for noodles, she told me to bring bowls.",
     "Thảo nào… Nhưng Eden ơi, chị định mua cả bộ hai mươi tư món thật à? Em phải ngủ ở đâu để nhường chỗ cho nó đây?": "That explains it… But Eden, the whole twenty-four-piece set? Where am I supposed to sleep once we make room for it?",
     "Chị cũng định mua một chiếc thôi. Rồi cô chủ bảo nếu lấy cả bộ thì được khắc tên hai đứa cạnh nhau.": "I did come in for just one. Then she offered to put our names side by side if I bought the set.",
     "À, ra là chị thích cái chữ “và” ở giữa. Elysia và Eden… Ừm, nghe thích thật ♪": "Oh, it’s the little “and” you’re after. Elysia and Eden… Mm, I do like the sound of that. ♪",

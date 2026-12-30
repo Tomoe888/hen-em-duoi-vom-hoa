@@ -167,7 +167,62 @@
     fill(g, '#b87c78', x + 2, y + 1, 3, 1);
   }
 
-  function marketStreet(g, p) {
+  // Both bowls use the same silhouettes and glaze on the stall and the piano.
+  // The origin is the centre of the foot, just above the shelf.
+  function bowl(g, x, y, fish, invitation = false) {
+    const ink = '#482c44', cream = '#fff5dc', glaze = fish ? '#428498' : '#b54c69';
+    shape(g, ink, x, y, [[-11,-14,23,6],[-10,-8,21,3],[-8,-5,17,3],[-5,-2,11,2]]);
+    shape(g, '#d99a83', x, y, [[-10,-13,21,5],[-9,-8,19,3],[-7,-5,15,2],[-4,-2,9]]);
+    fill(g, glaze, x-10, y-13, 21, 3);
+    fill(g, fish ? '#b5e1d8' : '#ffcfbf', x-8, y-13, 17, 2);
+    if (invitation) {
+      shape(g, ink, x, y, [[-7,-21,15,11]]);
+      fill(g, cream, x-6, y-20, 13, 10);
+      shape(g, '#ce9676', x, y, [[-6,-19,2],[5,-19,2],[-4,-18,2],[3,-18,2],[-2,-17,5]]);
+      fill(g, '#b64768', x-1, y-17, 3, 3);
+    }
+    shape(g, cream, x, y, [[-10,-11,21,2],[-9,-9,17,3],[-7,-6,14,2]]);
+    shape(g, glaze, x, y, [[-9,-10,19],[-4,-2,9]]);
+    if (fish) {
+      shape(g, glaze, x, y, [[-5,-7,7,2],[-4,-8,5],[-4,-5,5],[2,-7,3,2],[4,-8,2,4]]);
+      fill(g, cream, x-4, y-7, 1, 1);
+    } else {
+      shape(g, '#7c4059', x, y, [[-5,-9,1,2],[-1,-9,1,2],[-5,-8,5,3],[-3,-7,8,3],[0,-8,4],[5,-6,1,2]]);
+      shape(g, '#ffc795', x, y, [[-4,-7,1],[-2,-7,1],[0,-5,4],[4,-6,1]]);
+    }
+  }
+
+  function potteryStall(g, choice) {
+    const ink = '#492d43', brass = '#edb277', jade = '#76b7a7';
+    // Stacks of celadon, a vase with flowering branches, then the unmatched pair.
+    for (const x of [50, 82]) {
+      for (let j=0; j<3; j++) {
+        const y = 96 - j * 4;
+        shape(g, ink, x, y, [[-8,-3,17,3],[-6,0,13,2]]);
+        shape(g, j === 1 ? brass : '#fee4bc', x, y, [[-7,-2,15],[-5,0,11]]);
+        fill(g, jade, x-6, y-1, 13, 1);
+      }
+    }
+    shape(g, '#6f9e77', 66, 87, [[0,-12,1,13],[-2,-9,3,2],[-4,-11,2,3],[1,-6,3,2],[4,-8,3,3]]);
+    for (const [x,y] of [[62,75],[67,73],[71,78]]) {
+      shape(g,'#ffc7bd',x,y,[[-2,-1,5,3],[-1,-2,3,5]]);
+      fill(g,brass,x,y,1,1);
+    }
+    shape(g,ink,66,98,[[-4,-14,9,2],[-3,-12,7,3],[-6,-9,13,7],[-4,-2,9,2]]);
+    shape(g,jade,66,98,[[-3,-13,7],[-2,-12,5,4],[-5,-8,11,6],[-3,-2,7]]);
+    fill(g,'#fff6d9',62,91,2,4);
+    fill(g,brass,61,95,11,1);
+    fill(g,'#8d415d',94,98,53,6);
+    for(let x=96;x<146;x+=4) fill(g,brass,x,101,2,1);
+    bowl(g,108,98,choice === 1);
+    bowl(g,133,98,choice !== 1);
+    if (choice != null) {
+      // Elysia's bowl stays on the left, as in the sixth journal photo.
+      shape(g,'#ffd59b',108,101,[[-3,-1,3],[1,-1,3],[-3,0,7,2],[-2,2,5],[-1,3,3],[0,4,1]]);
+    }
+  }
+
+  function marketStreet(g, p, pottery) {
     sky(g, p, 0, 0, 400, 88);
     const random = prng(313);
     for (let i = 0; i < 6; i++) {
@@ -192,7 +247,7 @@
     }
     tree(g, p, 11, 85, 21);
     tree(g, p, 390, 85, 23);
-    // Produce stall and bakery frame the lane, leaving the centre open.
+    // The market stall and bakery frame the lane, leaving the centre open.
     for (const [x, bakery] of [[34, false], [242, true]]) {
       const stripe = bakery ? '#7eaa98' : '#ca7b91';
       const shade = bakery ? '#57847a' : '#9f586e';
@@ -207,7 +262,8 @@
         fill(g, i % 2 ? '#cfb094' : shade, left, 59, 16, 5);
         fill(g, color, left + 2, 63, 12, 2);
       }
-      for (let i = 0; i < 3; i++) {
+      const crates = pottery && !bakery ? 0 : 3;
+      for (let i = 0; i < crates; i++) {
         const left = x + 7 + i * 36;
         fill(g, '#4d3541', left, 85, 33, 13);
         for (let n = 0; n < 8; n++) {
@@ -640,8 +696,8 @@
     }
   }
 
-  function market(g) {
-    marketStreet(g, afternoon);
+  function market(g, pottery) {
+    marketStreet(g, afternoon, pottery);
     // Festival bunting, hung across the shopfronts.
     for (let x = 0; x < 400; x++) {
       const y = 6 + Math.round(25 * Math.abs(Math.sin(x * Math.PI / 200)));
@@ -705,19 +761,55 @@
     }
   }
 
-  // Static layers are drawn once. Only the weather, lights and actors animate.
-  function still(place) {
-    if (!backgrounds.has(place)) {
+  // The pottery counter is empty until the two bowls are painted for this save.
+  function still(place, pottery) {
+    const key = pottery ? 'pottery' : place;
+    if (!backgrounds.has(key)) {
       const layer = document.createElement('canvas');
       layer.width = 400;
       layer.height = 225;
       const g = layer.getContext('2d');
-      if (place === 'market') market(g);
+      if (place === 'market') market(g, pottery);
       else if (place === 'porch') rainyPorch(g);
       else room(g, place === 'stream');
-      backgrounds.set(place, layer);
+      backgrounds.set(key, layer);
     }
-    return backgrounds.get(place);
+    return backgrounds.get(key);
+  }
+
+  // The same doodle appears on the calendar and in the seventh instant print.
+  function calendarPage(g, x, y, scale = 1) {
+    const ink = '#61354e', rose = '#bd4168';
+    const r = (c,a,b,w=1,h=1) => fill(g,c,x+a*scale,y+b*scale,w*scale,h*scale);
+    r('#fff0cd',0,0,20,16);
+    // A circled 2, next to Elysia's sketch of the two of them under a quilt.
+    r(rose,2,0,5); r(rose,2,8,5); r(rose,0,2,1,5); r(rose,8,2,1,5);
+    for(const a of [1,7]) { r(rose,a,1); r(rose,a,7); }
+    for(const b of [2,4,6]) r(ink,3,b,3);
+    r(ink,5,3); r(ink,3,5);
+    for(const [a,b,c] of [[13,3,'#853d5e'],[7,5,'#f288b7']]) {
+      r(ink,a+1,b,5,7); r(ink,a,b+1,7,5);
+      r(c,a+1,b+1,5,4); r('#ffdcc1',a+1,b+3,5,3); r(c,a+3,b+3);
+      r(ink,a+2,b+4); r(ink,a+4,b+4);
+    }
+    r(ink,4,12,15,3); r(ink,6,11,9); r(ink,12,10,6);
+    r('#ae7caa',5,13,13,2); r('#ecc5df',6,12,6); r('#ecc5df',12,11,5);
+    for(const a of [6,10,14]) r('#fff8ea',a,13,2);
+  }
+
+  function newYearInvitation(g, choice, photographed) {
+    // The cat bowl weighs down the envelope. The fish bowl holds it upright.
+    if (choice === 0) {
+      fill(g,'#824852',295,94,30,8);
+      fill(g,'#ffdfa8',296,95,28,6);
+      shape(g,'#bc6b65',318,96,[[0,0,5],[-2,1,4],[-3,2,3,2]]);
+    }
+    bowl(g,306,98,choice === 1,choice === 1);
+    if (photographed) return calendarPage(g,65,67,2);
+    fill(g,'#ffe5b9',79,81,18,6);
+    for (const x of [81,90]) {
+      shape(g,'#d6416a',x,81,[[0,0,2],[3,0,2],[0,1,5,2],[1,3,3],[2,4,1]]);
+    }
   }
 
   function ambience(g, t, place) {
@@ -890,7 +982,8 @@
     return {left,right,foot,edenFoot};
   }
 
-  function paint(g, time, place, { x = 0, y = 0, elysia, eden, close = false, heart = false } = {}) {
+  function paint(g, time, place, { x = 0, y = 0, elysia, eden, close = false, heart = false,
+    chapter, bowlChoice, photographed } = {}) {
     const t = time / 1000;
     const alone = place === 'stream';
     const depth = onFloor(place, y);
@@ -900,7 +993,10 @@
     if (place === 'lake' || place === 'proposal') {
       window.paintLake(g, time, place === 'proposal');
     } else {
-      g.drawImage(still(place), 0, 0);
+      const pottery = chapter === 6 && place === 'market';
+      g.drawImage(still(place, pottery), 0, 0);
+      if (pottery) potteryStall(g, bowlChoice);
+      if (chapter === 7 && place === 'studio') newYearInvitation(g, bowlChoice, photographed);
       ambience(g, t, place);
     }
 
@@ -932,5 +1028,5 @@
     g.restore();
   }
 
-  window.pixelScene = { createMotion, step, move, drawCast, paint, anchors };
+  window.pixelScene = { createMotion, step, move, drawCast, paint, anchors, calendarPage };
 })();

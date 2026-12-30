@@ -87,23 +87,31 @@ window.filmAlbum = (() => {
         r(paper,19,16,5,4);r(rose,20,17,3);
         break;
       case 5:
+        // The shopkeeper photobombs the shot with two thumbs up.
+        r(ink,11,6,10,6);r(ink,12,5,8);r(ink,13,4,6);
+        r(peach,13,7,6,5);r(ink,14,8);r(ink,17,8);r(rose,15,10,2);
+        for(const x of [5,22]) {
+          const thumb = x===5?8:23;
+          r(ink,x,8,5,4);r(ink,thumb-1,5,3,3);
+          r(paper,x+1,9,3,2);r(paper,thumb,6,1,3);
+        }
         for(const x of [10,22]){
           r(ink,x-5,12,11,5);r(ink,x-4,17,9,2);r(ink,x-3,19,7,2);
           r(paper,x-4,13,9,4);r(paper,x-3,17,7,2);
-          r(x===10?rose:blue,x-4,13,9);
-          if ((x===10) !== Boolean(answers[4])) {
+          const cat = (x===10) !== Boolean(answers[4]);
+          r(cat?rose:blue,x-4,13,9);
+          if (cat) {
             r(plum,x-2,15,5,3);r(plum,x-2,14);r(plum,x+2,14);
+            r(peach,x-1,16);r(peach,x+1,16);
           } else {
-            r(blue,x-2,15,4,2);r(blue,x+2,15,1,3);
+            r(blue,x-2,15,3,3);r(blue,x-3,16,5);r(blue,x+2,15,1,3);r(paper,x-1,16);
           }
         }
-        heart(14,6);
         break;
       case 6:
-        r(ink,7,6,18,17);r(paper,8,7,16,15);r(rose,8,7,16,4);
-        for(const x of [10,16,22])r(gold,x,5,1,4);
-        for(let x=10;x<=22;x+=4) for(let y=12;y<=20;y+=4)r('#e3bdab',x,y,2);
-        heart(14,15);
+        r(ink,5,4,22,21);r(rose,6,5,20,3);
+        for(const x of [9,15,21])r(gold,x,3,1,4);
+        window.pixelScene.calendarPage(g,6,8);
         break;
       case 7:
         for(const x of [7,23]) {
