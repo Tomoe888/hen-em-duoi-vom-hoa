@@ -583,16 +583,14 @@
     }
   }
 
-  function confetti(time, party, loop) {
+  function confetti(time, party) {
     for (let i=0;i<65;i++) {
-      // In the GIF each petal falls once over two firework cycles, leaving at the bottom.
-      const phase=loop ? time/10800 : 0;
-      const age=(i*.618+(loop ? phase : time*(.000065+(i%5)*.000009)))%1;
-      const a=i*2.4+(loop ? phase*8*Math.PI : time*.0022);
+      const age=(i*.618+time*(.000065+(i%5)*.000009))%1;
+      const a=i*2.4+time*.0022;
       const x=Math.round((i*127+age*33+Math.sin(a)*9)%420)-10;
-      const y=Math.round(239*age-8+Math.sin(loop ? i*1.7+phase*6*Math.PI : a*.71)*3);
+      const y=Math.round(239*age-8+Math.sin(a*.71)*3);
       // Keep faces and accessories clear. Drift behind the entire group.
-      const flip = Math.cos(loop ? i*4.32+phase*14*Math.PI : a*1.8);
+      const flip = Math.cos(a*1.8);
       const w = Math.abs(flip)>.55 ? 3 : 1;
       const warm = party && i%4===0;
       rect(warm ? '#ffd085' : flip>0 ? '#ff91b4' : '#ffc5d7',x,y,w);
@@ -603,7 +601,7 @@
 
   // Keep the static trellis off the animation path. Only one backdrop is needed at a time.
   let backdrop, lastKey;
-  window.paintWedding = (ctx, time = 0, { party = false, flowers = 0, guest = null, kiss = false, ring = false, still = false, loop = false } = {}) => {
+  window.paintWedding = (ctx, time = 0, { party = false, flowers = 0, guest = null, kiss = false, ring = false, still = false } = {}) => {
     if (still) time = 0;
     const ivory = flowers === 1;
     const key = Number(party) * 2 + Number(ivory);
@@ -620,7 +618,7 @@
     g.save();
     g.drawImage(backdrop,0,0);
     lights(time,party,still);
-    confetti(time,party,loop);
+    confetti(time,party);
     if ((ring || kiss) && !still) vows(time,kiss);
     for (const person of guests) friend(person,time,guest === person.name,still);
     couple(time,kiss,ivory,still);

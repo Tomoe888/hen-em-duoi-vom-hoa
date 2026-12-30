@@ -31,7 +31,7 @@ Mở [http://127.0.0.1:4173/](http://127.0.0.1:4173/) để chơi và nhấn **C
 
 Mỗi lần đẩy mã hoặc gộp thay đổi vào nhánh `main` của `Tomoe888/hen-em-duoi-vom-hoa`, [Publish game](https://github.com/Tomoe888/hen-em-duoi-vom-hoa/actions/workflows/publish.yml) sẽ kiểm tra truyện, bản dịch và các tệp game. Khi hoàn tất, tải lại [trang chơi](https://elysiaedenstory.dpdns.org/). Các nhánh thử và bản fork không phát hành lên tên miền này.
 
-Nếu hai người đẩy mã gần nhau, GitHub xếp các lượt chạy vào hàng chờ. Lượt đang chạy tiếp tục đến khi xong. Khi máy chủ phát hiện hai lượt cùng ghi, quy trình sẽ thử lại tối đa ba lần và giữ nguyên bản có số lượt cao hơn. Người đang chơi vẫn đọc được phiên bản đã mở, kể cả khi xem ảnh nhân vật hoặc xuất GIF sau khi bản mới lên web.
+Nếu hai người đẩy mã gần nhau, GitHub xếp các lượt chạy vào hàng chờ. Lượt đang chạy tiếp tục đến khi xong. Khi máy chủ phát hiện hai lượt cùng ghi, quy trình sẽ thử lại tối đa ba lần và giữ nguyên bản có số lượt cao hơn. Người đang chơi vẫn đọc được phiên bản đã mở, kể cả khi xem ảnh nhân vật sau khi bản mới lên web.
 
 Khi kho lưu trữ tạm thời mất kết nối, trang có thể mở bản dự phòng với bộ tệp đi kèm. Hãy tải lại sau khi kết nối phục hồi để nhận bản mới nhất.
 
@@ -50,7 +50,7 @@ GitHub cấp chứng thực OIDC ngắn hạn cho mỗi lần phát hành. Máy 
 - Nhấn **J** hoặc bấm biểu tượng quyển sổ ở góc trên bên phải để mở **Nhật ký**. Nhấn **J**, **Esc**, nút đóng hoặc bấm ngoài sổ để đóng. Khi đọc lại, chọn **Về hiện tại** trong sổ hoặc nhấn **Esc** để trở lại câu đang chơi.
 - Mở **Cài đặt** bằng bánh răng hoặc nhấn **Esc** khi đang chơi. Bạn có thể bật nhạc piano, vào toàn màn hình, xem hướng dẫn trong **Điều khiển** và quản lý bản lưu.
 - Trong lễ cưới, dùng các phím di chuyển để chuyển khách mời hoặc chọn **Nhật ký → Lời chúc**. Nhấn **F** để quay về lời thoại của hai cô dâu.
-- Cuối truyện, chọn **Lưu ảnh cưới** để tải PNG hoặc **Lưu ảnh cưới GIF** để tải ảnh động lặp lại. GIF giữ màu hoa đã chọn và luôn có chuyển động, khi mở tệp đã tải bên ngoài trò chơi. Trình duyệt tạo ảnh ngay trên máy.
+- Cuối truyện, chọn **Lưu ảnh cưới** để tải ảnh PNG có đủ 13 Anh Kiệt và màu hoa bạn đã chọn. Trình duyệt tạo ảnh ngay trên máy.
 
 ## Tiến trình
 

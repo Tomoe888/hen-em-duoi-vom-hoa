@@ -136,7 +136,7 @@ for (const [, file] of page.matchAll(/\b(?:src|href)="([^"#]+)"/g)) {
   assert.equal(res.status, 200, file);
   assert.equal(digest(Buffer.from(await res.arrayBuffer())), first.files[file.slice(prefix.length)], file);
 }
-for (const file of ['wedding-gif.js','art/portraits/eden.png','fonts/lora/files/lora-latin-wght-normal.woff2']) {
+for (const file of ['art/portraits/eden.png','fonts/lora/files/lora-latin-wght-normal.woff2']) {
   const res = await fetch(base + prefix + file);
   assert.equal(digest(Buffer.from(await res.arrayBuffer())), first.files[file], file);
 }
@@ -149,7 +149,7 @@ assert.equal((await fetch(base + '/_game/' + next + '/game.js')).status,503);
 assert.equal((await fetch(base + prefix + 'game.js', {method:'HEAD'})).status,200);
 bucket.get = normalGet;
 assert.ok((await (await fetch(base)).text()).includes('/_game/' + next + '/game.js'));
-console.log('PASS isolated fallback and recovery, including portraits, fonts and lazy module.');
+console.log('PASS isolated fallback and recovery, including portraits and fonts.');
 
 // Force a real conditional write failure inside the mock bucket, exercising
 // the same client retry loop and Worker as an actual push.

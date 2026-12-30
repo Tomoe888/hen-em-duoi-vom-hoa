@@ -475,7 +475,7 @@
     }
   };
   $('encore').onclick = () => readFrom(weddingPart);
-  function weddingPhoto(animated = false) {
+  $('photo').onclick = () => {
     const picture = document.createElement('canvas');
     picture.width = 1280;
     picture.height = 836;
@@ -485,49 +485,20 @@
     g.fillRect(0, 0, picture.width, picture.height);
     g.fillStyle = '#8c4757';
     g.fillRect(35, 35, 1210, 685);
-    // Capture the player's bouquet once, independent of the static scene on screen.
+    // Draw the full group with the player's bouquet, without the dialogue overlay.
     const shot = document.createElement('canvas');
     shot.width = 400;
     shot.height = 225;
-    const scene = shot.getContext('2d', { willReadFrequently: animated });
-    const options = { party: true, flowers: state.answers[0], still: !animated, loop: animated };
-    const paint = time => window.paintWedding(scene, time, options);
-    paint(0);
+    window.paintWedding(shot.getContext('2d'), 0, { party: true, flowers: state.answers[0], still: true });
     g.drawImage(shot, 40, 40, 1200, 675);
     g.textAlign = 'center';
     g.font = 'italic 600 44px Lora, serif';
     g.fillText(t('Elysia & Eden  ·  Hẹn Em Dưới Vòm Hoa'), 640, 788);
-    return { picture, scene, paint };
-  }
-  function downloadPhoto(url, format) {
     const link = document.createElement('a');
-    link.download = 'Elysia-va-Eden.' + format;
-    link.href = url;
+    link.download = 'Elysia-va-Eden.png';
+    link.href = picture.toDataURL('image/png');
     link.click();
     music.chime('photo');
-  }
-  $('photo').onclick = () => {
-    downloadPhoto(weddingPhoto().picture.toDataURL('image/png'), 'png');
-  };
-  const gifButton = $('wedding-gif');
-  gifButton.onclick = async () => {
-    if (gifButton.disabled) return;
-    gifButton.disabled = true;
-    const progress = percent => { gifButton.textContent = t('Đang tạo GIF') + ' ' + percent + '%'; };
-    progress(0);
-    try {
-      const photo = weddingPhoto(true);
-      const { encodeWedding } = await import(new URL('wedding-gif.js', gameRoot).href);
-      const url = URL.createObjectURL(await encodeWedding(photo, progress));
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-      downloadPhoto(url, 'gif');
-      message(gifButton, 'Lưu ảnh cưới GIF');
-    } catch (error) {
-      console.error('Wedding GIF', error);
-      message(gifButton, 'Thử lưu lại GIF');
-    } finally {
-      gifButton.disabled = false;
-    }
   };
   let pianoOn = false;
   function renderSound(on) {

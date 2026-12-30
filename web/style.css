@@ -44,11 +44,9 @@ nav svg {width:24px;height:24px;filter:drop-shadow(0 2px #341934)}
 #dialogue[data-voice=""] {--accent:#6b3857}
 #dialogue button {border-radius:2px}
 #dialogue[data-wedding="yes"] #end {flex-wrap:wrap}
-#wedding-gif {min-width:10em;font-variant-numeric:tabular-nums}
-#wedding-gif:disabled {cursor:progress;opacity:1}
 @media(max-width:540px) {
   #dialogue[data-wedding="yes"] #end {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #wedding-gif {min-width:0}
+  #end #photo {grid-column:1 / -1}
 }
 @media (hover:hover) and (pointer:fine) {
   #explore[data-wedding="yes"] button:not(:hover):not(:focus-visible) {opacity:0}
