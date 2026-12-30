@@ -56,7 +56,8 @@ async function release(request, bucket) {
   }
   if (request.method !== 'POST') return reply(405, { error: 'method' });
   let claims;
-  try { claims = await verifyAction(request.headers.get('X-Game-Proof')); }
+  // Workers Logs masks values for header names containing "token".
+  try { claims = await verifyAction(request.headers.get('X-Game-Token')); }
   catch (e) {
     if (!(e instanceof SyntaxError || e.name === 'InvalidCharacterError')) return reply(503, { error: 'key verification' });
   }

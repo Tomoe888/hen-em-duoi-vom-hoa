@@ -36,7 +36,9 @@ const proof = (aud, extra = {}) => {
   const input = header + '.' + body;
   return input + '.' + sign('RSA-SHA256', Buffer.from(input), privateKey).toString('base64url');
 };
-const api = (body, token) => fetch(route, { method:'POST', body, headers:{ 'X-Game-Proof': token } });
+const dispatch = (url, options) => worker.fetch(new Request(url, options), { BUCKET: bucket });
+const api = (body, token, header = 'X-Game-Token') =>
+  dispatch(route, { method:'POST', body, headers:{ [header]: token } });
 globalThis.fetch = async (url, options) => {
   const u = new URL(url);
   if (u.href === issuer + '/.well-known/jwks') {
@@ -47,13 +49,19 @@ globalThis.fetch = async (url, options) => {
     return Response.json({value:proof(u.searchParams.get('audience'),{sha:id,workflow_sha:id,run_number})});
   }
   assert.equal(u.origin, base);
-  return worker.fetch(new Request(u,options), { BUCKET: bucket });
+  if (u.href === route && options?.method === 'POST') {
+    const headers = new Headers(options.headers);
+    assert.ok(headers.get('X-Game-Token'));
+    assert.equal(headers.has('X-Game-Proof'), false);
+  }
+  return dispatch(u, options);
 };
 
 const msg = '{"upload":{}}';
 const audience = route + '#' + digest(msg);
 assert.equal((await fetch(base)).status, 200);
 assert.equal((await api(msg, '')).status, 401);
+assert.equal((await api(msg, proof(audience), 'X-Game-Proof')).status, 401);
 for (const override of [{ref:'refs/heads/dev'}, {event_name:'pull_request'}, {repository_id:'2'},
   {workflow_ref:'other'}, {exp:1}, {workflow_sha:'0'.repeat(40)}]) {
   assert.equal((await api(msg, proof(audience, override))).status, 401);

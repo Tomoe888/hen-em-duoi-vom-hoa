@@ -69,7 +69,8 @@ async function send(payload) {
   const { value } = await proof.json();
   const response = await fetch(endpoint, {
     method: 'POST', body, redirect: 'error', signal: AbortSignal.timeout(60000),
-    headers: { 'Content-Type': 'application/json', 'X-Game-Proof': value }
+    // Keep "Token" in the header name so Workers Logs masks the OIDC value.
+    headers: { 'Content-Type': 'application/json', 'X-Game-Token': value }
   });
   if (!response.ok) {
     const reason = await response.json().catch(() => ({}));
