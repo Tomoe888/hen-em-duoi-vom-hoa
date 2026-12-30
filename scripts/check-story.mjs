@@ -210,7 +210,7 @@ for (const name of [...guests,'Elysia','Eden']) {
 const html = readFileSync(new URL('index.html',web),'utf8');
 const dialogue = html.match(/<section id="dialogue"[^>]*>([\s\S]*?)<\/section>/)?.[1];
 assert.ok(dialogue);
-assert.doesNotMatch(dialogue, /<(?:canvas|img|picture|svg)\b|class="portrait"/);
+assert.doesNotMatch(dialogue, /<(?:canvas|img|picture|svg)\b|class="portrait"|id="leave-moment"/);
 for (const id of ['speaker', 'words', 'choices', 'end']) assert.ok(dialogue.includes('id="' + id + '"'));
 
 for (const place of places.slice(0, -2)) {
@@ -221,7 +221,7 @@ for (const place of places.slice(0, -2)) {
 
 // Live scenes change only on input; animated wedding frames belong to file export.
 const game = readFileSync(new URL('game.js',web),'utf8');
-assert.doesNotMatch(game,/\$\(['"]portrait['"]\)/);
+assert.doesNotMatch(game,/\$\(['"](?:portrait|leave-moment)['"]\)|dataset\.moment/);
 assert.doesNotMatch(game,/requestAnimationFrame|weddingMotion|wedding-face/);
 assert.doesNotMatch(readFileSync(new URL('style.css',web),'utf8'),/@keyframes|animation\s*:/);
 for (const place of places.slice(0,6)) {

@@ -114,13 +114,13 @@
     showLine();
   }
   markers.forEach((b,i)=>{ b.onclick=()=>explore(i); });
-  $('leave-moment').onclick = leaveMoment;
   $('dialogue').onclick = e => {
     if (!ready || e.target.closest('button') || !$('choices').hidden || (line.end && !aside && !guest)) return;
     void advance();
   };
   $('world').onclick = e => {
-    if (!frame || busy || !ready || aside || panel.open) return;
+    if (!frame || busy || !ready || panel.open) return;
+    if (aside) return leaveMoment();
     const r=$('world').getBoundingClientRect();
     const x=(e.clientX-r.left)*frame.w/r.width-frame.x;
     const y=(e.clientY-r.top)*frame.h/r.height-frame.y;
@@ -206,9 +206,6 @@
     if (!$('explore').hidden) {
       window.dateMoments.chapters[line.part].forEach((item,i) => markers[i].setAttribute('aria-label',t(item.label)));
     }
-    $('leave-moment').hidden = !aside;
-    $('dialogue').dataset.side = aside ? 'yes' : 'no';
-    $('speaker').dataset.moment = t(aside?.item.label || '');
     draw();
     const shown = aside?.current || line;
     const name = guest || shown.by || shown.speaker;

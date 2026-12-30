@@ -70,8 +70,8 @@ nav svg {width:24px;height:24px;filter:drop-shadow(0 2px #341934)}
   #dialogue[data-wedding="yes"] #end {justify-content:flex-start;padding:0 0 4px}
 }
 #speech {min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
-#speaker {font-size:clamp(19px,2.6dvh,24px);color:var(--accent);display:flex;align-items:center;gap:11px}
-#words {font-size:clamp(17px,min(1.68vw,2.5dvh),21px);line-height:1.42;font-weight:650;margin-top:4px;white-space:pre-line}
+#speaker {font-size:clamp(19px,2.6dvh,24px);color:var(--accent)}
+#words {font-size:clamp(17px,min(1.68vw,2.5dvh),21px);line-height:1.42;font-weight:650;margin-top:4px;white-space:pre-line;text-wrap:pretty}
 #dialogue[data-voice=""] #words {font-style:italic}
 #choices,#end {display:flex;gap:12px;justify-content:center;padding-bottom:5px;color:var(--paper)}
 #choices button {background:linear-gradient(#7a3e5d,#441e43);border-color:#8c465d;padding:8px 17px;font-size:16px;flex:1}
@@ -199,12 +199,8 @@ dialog:has(#pattern:not([hidden])) {width:min(94%,750px);max-height:94dvh}
 #explore #right-item::after {right:0}
 #explore button:is(:hover,:focus-visible)::after {display:block}
 #explore button:is(:hover,:focus-visible) {z-index:1}
-#dialogue[data-side="yes"] #speaker::after {content:attr(data-moment);display:block;padding-left:10px;border-left:2px solid currentColor;font:700 14px/1.3 Nunito,sans-serif;background:none;height:auto;flex:auto}
-#dialogue[data-side="yes"] #speech {padding-right:26px}
 #dialogue[data-advance="yes"] {cursor:pointer}
-#leave-moment {position:absolute;top:9px;right:10px;width:32px;min-height:32px;padding:0;font-size:21px;line-height:1;color:var(--paper)}
 @media(max-width:540px),(max-height:550px) {
   #explore svg,#explore #talk svg {width:26px;height:26px;padding:5px}
-  #dialogue[data-side="yes"] #speaker::after {display:none}
   #explore #talk::after {max-width:158px;white-space:normal}
 }
