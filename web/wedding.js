@@ -2,8 +2,8 @@
 (() => {
   // Face positions in keyboard navigation order.
   const guests = [
-    ['Aponia', 23, 96], ['Su', 65, 90], ['Kevin', 104, 86],
-    ['Kalpas', 296, 86], ['Kosma', 336, 90], ['Vill-V', 376, 96],
+    ['Aponia', 23, 99], ['Su', 65, 94], ['Kevin', 105, 90],
+    ['Kalpas', 295, 90], ['Kosma', 335, 94], ['Vill-V', 377, 99],
     ['Hua', 23, 157], ['Sakura', 66, 155], ['Griseo', 109, 154],
     ['Mobius', 300, 154], ['Pardofelis', 356, 157],
   ].map(([name, x, y]) => ({ name, x, y }));
@@ -11,7 +11,7 @@
 
   let g;
   const ink = '#452d4a', gold = '#efbb72', sun = '#fff3c5', white = '#fffaf0';
-  const skin = '#ffdfcf', blush = '#ef9296';
+  const skin = '#ffdfcf';
   const rect = (c, x, y, w = 1, h = 1) => {
     g.fillStyle = c;
     g.fillRect(Math.round(x), Math.round(y), w, h);
@@ -268,134 +268,62 @@
     }
   }
 
-  // Hair shadow, base & sheen, iris, formal wear, trim.
+  // Hair outline, shadow, base, sheen, eyes, formal wear and accent.
   const colors = {
-    Aponia:     ['#967873','#d5bdb1','#f5e8dc','#386e9e','#eee7e1','#4384ab'],
-    Su:         ['#464749','#888b85','#c1c4ba','#4caaa1','#252429','#159c97'],
-    Kevin:      ['#858da4','#e7e7ed','#ffffff','#598eb3','#252431','#009ac5'],
-    Kalpas:     ['#796c72','#d0c7c7','#f6f2f1','#ed933c','#27252b','#e4bc79'],
-    Kosma:      ['#202a2a','#405149','#73846b','#e77d4c','#39473f','#a6acaa'],
-    'Vill-V':   ['#918273','#e0d9c6','#fff8e5','#e580b7','#3d3030','#c69b64'],
-    Hua:        ['#41405c','#777b99','#b4bbdc','#24bddc','#333d61','#939abb'],
-    Sakura:     ['#bc497b','#ffc5d5','#fff0ee','#9976b8','#2c2045','#527be3'],
-    Griseo:     ['#708abc','#c1defb','#eefaff','#9355b8','#eff4ff','#456397'],
-    Mobius:     ['#879964','#d8e6ac','#fbffda','#418d90','#222531','#aeec56'],
-    Pardofelis: ['#84685d','#ccad9d','#f4d8c3','#28c7e5','#24232a','#bba598'],
+    Aponia:     ['#503745','#a17b77','#ddc1af','#fff0da','#4895b5','#f9f2e8','#4285ac'],
+    Su:         ['#38343f','#686360','#a19f96','#dfdacd','#48bcb0','#30283a','#27b5a9'],
+    Kevin:      ['#474460','#969dc1','#e1e7fa','#ffffff','#57a1da','#322d45','#0ebedd'],
+    Kalpas:     ['#413340','#95868b','#d8cdd1','#fff8f2','#f79448','#302635','#f0b961'],
+    Kosma:      ['#282733','#2c3b3a','#475f54','#829482','#f08b52','#425549','#b9bcb6'],
+    'Vill-V':   ['#503441','#9d826c','#e6d9bd','#fff3d7','#e479a9','#4a3338','#dbab6b'],
+    Hua:        ['#2e2545','#504977','#8185b1','#b6c4eb','#31c8e2','#384472','#8498db'],
+    Sakura:     ['#672b54','#d75890','#ffb4d2','#ffebe9','#9d78c9','#352553','#537ef6'],
+    Griseo:     ['#3e385d','#7e97ce','#b9dcfc','#effaff','#a173d4','#fff6f1','#48689e'],
+    Mobius:     ['#3a3441','#88a267','#cce89c','#f7ffd1','#42b9af','#292336','#ace44e'],
+    Pardofelis: ['#573644','#a27468','#d6af99','#ffe1bd','#40c7e5','#2e2538','#c8a67d'],
   };
-  function tuft(x, y, dx, h, width, dark, light) {
-    for (let j = 0; j < h; j++) {
-      const w = Math.ceil((1 - j / h) * width);
-      const left = x + Math.round(dx * j / h) - Math.floor(w / 2);
-      rect(dark, left, y + j, w);
-      if (w > 1) rect(light, left, y + j, w - 1);
-    }
-  }
 
-  function guestOutfit(name, coat, trim, clap) {
-    const suit = ['Kevin', 'Su', 'Kosma', 'Kalpas', 'Hua'].includes(name);
-    const feet = name === 'Griseo' ? 24 : 28;
-    for (const sign of [-1, 1]) {
-      const x = sign * 4;
-      rect(ink, x - 2, 17, 5, feet - 16);
-      rect(suit ? coat : skin, x - 1, 19, 3, feet - 20);
-      rect(ink, x - 2, feet, 6, 2);
-      rect(trim, x - 1, feet, 3);
-    }
-    oval(ink, 0, 15, 9, 7);
-    oval(coat, 0, 15, 8, 6);
-    for (let y = 12; y < feet - 4; y++) {
-      const w = 6 + (suit ? 1 : Math.max(0, (y - 14) >> 1));
-      rect(ink, -w - 1, y, w * 2 + 3);
-      rect(y === feet - 5 ? trim : coat, -w, y, w * 2 + 1);
-      if (y > 17) rect('#5f376854', -w, y, 3);
-    }
-    if (!suit) rect(ink, -10, feet - 4, 21);
-    rect(trim, -7, 17, 15, 2);
-    rect(gold, -1, 17, 3, 2);
-    line(white, -5, 10, -1, 14, 2);
-    line(white, 4, 10, 0, 14, 2);
-    bits(trim, [[-4, 11, 3, 3], [2, 11, 3, 3]]);
-    rect(gold, -1, 12, 3, 3);
-    rect(sun, 0, 13);
-    for (const sign of [-1, 1]) {
-      const x = sign * clap, y = 12 + clap;
-      line(ink, sign * 8 - 2, 11, x - 2, y - 1, 5);
-      line(coat, sign * 8 - 1, 12, x - 1, y, 3);
-      oval(ink, x, y, 2, 3);
-      oval(skin, x, y, 1, 2);
-      rect(trim, x - 1, y + 2, 3);
-    }
-  }
-
-  function friend({ name, x, y }, t, selected, still = false) {
-    const [dark, hair, light, eyes, coat, trim] = colors[name];
-    const wave = still ? 0 : Math.sin(t * .003 + x);
-    const bob = still ? 0 : Math.round(wave * (selected ? 1.8 : .65));
-    const artist = ['Kevin','Aponia','Vill-V','Kalpas'].includes(name)
-      ? window.guestArtTop : window.guestArtBottom;
+  function friend({name, x, y}, t, selected, still = false) {
+    const [edge,shade,hair,light,eyes,coat,trim] = colors[name];
+    const top = y < 130;
+    const art = top ? window.guestArtTop : window.guestArtBottom;
+    const size = name === 'Griseo' ? 1.35 : 1.5;
+    const ground = Math.round(18*size);
+    const bob = still ? 0 : Math.round(Math.sin(t*.003 + x) * (selected ? 1.8 : .65));
     const blink = name === 'Su' || (!still && (t + 57*x) % 3650 < 110);
-    const api = { rect, oval, bits, line, tuft, star, rose, ink, gold, sun, skin, blush,
-      white, dark, hair, light, eyes, coat, trim, wave, t, bob, selected, blink };
+    // (x,y) is the eye line, also used by pointer and keyboard selection.
+    const pixels = window.pixelScene.pixelBrush(g, size, 13);
+    const api = {pixels,ink:'#342439',gold,pearl:sun,white,skin,edge,shade,hair,light,eyes,coat,trim};
     g.save();
     g.translate(x,y);
     if (x > 200) g.scale(-1,1);
-    const ground = name === 'Griseo' ? 26 : 30;
     oval('#2b153a55',1,ground,16,3);
     oval('#25132980',1,ground,10,2);
     if (selected) {
       shine(0,0,9);
-      star(-16,-8+bob);
-      star(16,7-bob);
-      if (y < 130) {
-        const top = (name === 'Vill-V' ? -42 : -29) + bob;
-        oval(ink,0,top,8,6);
-        oval(sun,0,top,7,5);
-        line(sun,-2,top+4,0,top+7,2);
-        for (const j of [-3,0,3]) rect(ink,j-1,top-1,2,2);
+      star(-18,-8+bob);
+      star(18,7-bob);
+      if (top) {
+        const above = (name === 'Vill-V' ? -41 : -31) + bob;
+        oval(ink,0,above,8,6);
+        oval(sun,0,above,7,5);
+        line(sun,-2,above+4,0,above+7,2);
+        for (const j of [-3,0,3]) rect(ink,j-1,above-1,2,2);
       } else {
-        // The front row has no room for a speech bubble between the two rows.
-        oval(sun,0,32,13,2);
-        oval('#c87761',0,32,10,1);
+        oval(sun,0,ground+3,13,2);
+        oval('#c87761',0,ground+3,10,1);
       }
     }
-    artist(name,'back',api);
-    guestOutfit(name,coat,trim,name === 'Griseo' || name === 'Kalpas' ? 5 : 2+Math.round(wave));
-    artist(name,'body',api);
+    art(name,'back',api);
+    art(name,'body',api);
     g.translate(0,bob);
-    oval(ink,0,-2,14,13);
-    oval(dark,0,-2,13,12);
-    oval(hair,0,-4,13,10);
-    if (name === 'Kevin' || name === 'Kalpas') {
-      for (const side of [-1,1]) {
-        tuft(11*side,-9,6*side,6,7,dark,hair);
-        tuft(10*side,-1,5*side,8,7,dark,hair);
-      }
-      line(dark,-7,-10,-10,-17,3);
-      line(light,-6,-11,-9,-16,2);
-    }
-    oval(ink,1,2,11,9);
-    oval('#ffe5d9',1,2,10,8);
-    const solemn = ['Kevin','Kosma','Sakura','Hua','Aponia'].includes(name);
-    for (const eye of [-4,6]) {
-      const lash = eye < 0 ? -3 : 2;
-      if (blink) {
-        rect('#463347',eye-2,1,5);
-        rect(eyes,eye-1,2,3);
-      } else {
-        rect('#fff9f3',eye-2,0,5,4);
-        rect('#2f2336',eye-2,-1,5,2);
-        rect('#2f2336',eye+lash,solemn ? -2 : -1,2);
-        rect(dark,eye-1,0,3,4);
-        rect(eyes,eye-1,1,3,3);
-        rect('#382741',eye,0,1,3);
-        rect(white,eye-1,0);
-        rect('#ffffff99',eye+1,3);
-      }
-      rect('#e89b99',eye+lash,5,2);
-    }
-    rect('#975665',0,7,3);
-
-    artist(name,'head',api);
+    pixels(edge, [[11,1,10],[8,2,16,2],[6,4,20,3],[5,7,22,9],[6,16,20,2],[9,18,15],[12,19,10],[15,20,4]]);
+    pixels(shade, [[9,3,14,3],[7,5,18,4],[6,8,20,8],[7,16,18],[10,17,14],[13,18,8]]);
+    pixels(hair, [[11,2,10],[9,3,14,2],[7,5,18,3],[6,8,20,5],[7,12,3,4],[23,12,2,4]]);
+    pixels(light, [[10,5,4],[14,4,2],[17,4,3],[20,5,2],[7,8,1,2]]);
+    window.pixelScene.chibiFace(pixels,{skin,edge,eyes,eyeLight:'#ffffffa0',pupil:edge},blink);
+    if (!blink) pixels(white,[[12,12,1],[19,12,1]]);
+    art(name,'head',api);
     g.restore();
   }
 
@@ -411,306 +339,84 @@
     g = last;
   };
 
-  function bride(ellie, t, kiss, ivory, { portrait = false, still = portrait } = {}) {
-    const [rim, dark, hair, light, iris, trim] = ellie
-      ? ['#743858','#ce6998','#f8bddb','#fff0fa','#94d3e7','#8054bb']
-      : ['#351e30','#5e2d41','#8a475b','#b76b80','#ffd879','#a62f4d'];
-    const silk = ellie ? '#f1eaff' : '#47303c';
-    const shade = ellie ? '#b9a1dc' : '#852d47';
-    const breath = kiss ? t / 680 : ellie ? t / 510 : t / 630 + .8;
-    const bob = still ? 0 : Math.round(Math.sin(breath) * .62);
-    const lean = kiss ? 3 : 0;
-    g.save();
-    if (portrait) {
-      g.translate(18,18);
-      if (!ellie) g.scale(-1,1);
-    } else {
-      // The two faces meet at x=200. Don't let a fringe paint over the other face.
-      if (kiss) {
-        g.beginPath();
-        g.rect(ellie ? 0 : 200,0,200,225);
-        g.clip();
-      }
-      g.translate(ellie ? 174 : 226,110);
-      g.scale(ellie ? 2 : -2,2);
-    }
-
-    // A gentle trailing edge on the tulle, fixed at the comb.
-    for (let j=0;j<=35;j++) {
-      const swing=still ? 0 : Math.round(Math.sin(t*.002-j*.11+(ellie ? 0 : 1))*j/23);
-      const edge=-12-Math.floor(j*j/132)+swing+lean;
-      rect('#fff7ebb0',edge,-6+j,6);
-      rect(silk,edge,-6+j);
-      if (j%4===0) rect(white,edge-1,-6+j,2);
-    }
-    // Embroidered edges of the veils follow the shoulders, not the head bob.
-    for (let y = -9; y < 30; y++) {
-      const x = -11 - Math.floor((y + 9) / 6) + lean;
-      rect('#704059',x-1,y,3);
-      rect('#fff5f3dc',x,y,9);
-      rect(white,x,y);
-      if (y % 3 === 0) rect(white,x+2,y);
-      if (y > 12) rect(shade,x+4,y);
-    }
-    oval(rim,-3+lean,8,11,17);
-    oval(dark,-3+lean,8,10,16);
-    oval(hair,-10+lean,5,3,15);
-    line(light,-12+lean,5,-11+lean,12);
-    if (ellie) {
-      // A long pink ponytail falling behind the violet train.
-      for (let j=0; j<21; j++) {
-        const x=lean-11-Math.round(j*.24+Math.sin(j*.37));
-        const w=Math.min(4,Math.ceil((21-j)/2));
-        rect(rim,x-w,j+5,2*w+1);
-        rect(dark,x-w+1,j+5,2*w-1);
-        if (w>1) rect(hair,x-w+1,j+5,w);
-        if (j>5 && j<12) rect(light,x-2,j+5);
-      }
-      bits(trim,[[-14,8,6,3],[-11,10,2,3]]);
-      rect(gold,-12,9,2,2);
-    } else {
-      for (let i=0; i<15; i++) {
-        const x = -12+lean - Math.round(Math.sin(i/4)*2);
-        rect(rim,x-1,9+i,5);
-        rect(i<11 ? hair : dark,x,9+i,3);
-        if (i<8) rect(light,x+1,9+i);
-      }
-    }
-
-    // White and violet petals for Ellie, wine-lined black satin for Eden.
-    for (let y=10; y<=30; y++) {
-      const flare = Math.max(0,y-16);
-      const left = -6 - Math.floor(flare*flare/19);
-      const right = Math.min(12,6+Math.floor(flare/2));
-      rect(ink,left-1,y,right-left+3);
-      rect(silk,left,y,right-left+1);
-      if (y < 18) continue;
-      rect(ellie ? white : '#ae4058',left,y,2);
-      rect(shade,left+2,y,1+Math.floor(flare/6));
-      rect(ellie ? white : '#362432',Math.round(left*.44),y,4);
-      rect(ellie ? white : '#573844',2,y,4);
-      rect(shade,right-2,y);
-      if (!ellie) {
-        rect('#f8d29f',left+1,y);
-        rect('#bc4a5c',7+Math.floor(flare/6),y);
-      }
-    }
-    for (let x=-14; x<=10; x+=4) {
-      oval(ink,x,30,2,2);
-      oval(ellie ? white : '#66233c',x,29,2,2);
-      rect(ellie ? shade : gold,x-1,30,3);
-      rect(sun,x,29);
-    }
-    if (ellie) {
-      for (const s of [-1,1]) {
-        for (let i=0; i<8; i++) {
-          const y = 19+i, x = 2+Math.floor(i*i/11);
-          rect(shade,s>0 ? x : -x-3,y,4);
-          rect(white,s>0 ? x+1 : -x-2,y,2);
+  function weddingDress(ellie, ivory) {
+    const edge = ellie ? '#673653' : '#382036';
+    const satin = ellie ? '#fff9f5' : '#532a45';
+    const silk = ellie ? '#eadffc' : '#9c304d';
+    const fold = ellie ? '#b696df' : '#6c203d';
+    const hem = ellie ? '#fff5d4' : '#f8bb6e';
+    const gem = ellie ? '#67d9e4' : '#ec547e';
+    return {
+      veil(p) {
+        // Sheer tulle edged with pearls, behind the long locks.
+        p(edge, [[5,6,4,5],[4,9,4,8],[3,15,4,7],[2,19,4,6],[1,23,4,5],[0,26,6,3],[2,29,7,1]]);
+        p(ellie ? '#d6c6ec' : '#e2a395', [[6,7,3,5],[5,9,4,8],[4,15,4,7],[3,19,4,6],[2,23,4,5],[1,26,5,3]]);
+        p(white, [[5,10,1,5],[4,16,1,3],[3,20,1,3],[2,24,1,2],[1,27,1],[3,28,2]]);
+      },
+      gown(p) {
+        // Both trains share the same chibi silhouette. The brooch, folds and trim differ.
+        p(edge, [[10,19,13,5],[9,20,16,4],[8,23,17,3],[6,25,20,2],[4,27,23,2],[2,29,26,2],[5,31,20]]);
+        p(fold, [[10,21,14,4],[9,24,15,2],[7,26,18,2],[5,28,21,2],[3,29,24,1],[6,30,19]]);
+        p(satin, [[11,20,11,4],[12,24,10,2],[10,26,13,2],[8,28,16,2],[7,29,18]]);
+        p(silk, [[12,25,3],[11,26,3,2],[9,28,4,2],[19,25,2],[20,26,2,2],[21,28,3,2],[15,27,2,2]]);
+        p(hem, [[5,29,2],[8,29,2],[12,29,2],[16,29,2],[20,29,2],[24,29,2],[6,30,19]]);
+        p(edge, [[12,23,10],[10,21,2,3],[9,23,2,2],[21,20,2,2],[22,22,3,2]]);
+        p(gold, [[13,20,8],[12,23,10],[13,24,1],[20,24,1]]);
+        if (ellie) {
+          p('#7654b3', [[9,19,3,2],[11,20,3,2],[13,21,2,2],[17,21,3],[19,20,3],[11,25,1,2]]);
+          p('#ab8ceb', [[10,19,2],[12,20,2],[14,21,1],[18,21,1],[20,20,1],[10,27,1],[8,28,1]]);
+          p('#fffafd', [[10,22,2],[9,23,2,2],[11,25,1],[15,25,2],[17,26,2],[18,27,1]]);
+        } else {
+          p('#c34360', [[10,20,3],[11,21,2,3],[14,21,2],[18,21,2],[12,25,2],[11,26,1],[10,27,1]]);
+          p(gold, [[9,20,3],[11,21,2],[13,22,2],[19,22,2],[21,21,2],[10,24,2],[11,25,2],[10,26,1],[9,27,1],[8,28,1]]);
+          p('#f9d697', [[16,25,1],[17,26,1],[16,27,1]]);
         }
-      }
-      for (const x of [-10,-6,-2,2,6,10]) {
-        const y=26+Math.round(Math.abs(x)*.18);
-        bits('#e7c5e4',[[x-1,y,3],[x,y-1,1,3]]);
-        rect(white,x,y);
-      }
-    } else {
-      line('#bb745b',-7,17,-12,24,2);
-      line(gold,-7,17,-12,24);
-      line(gold,-12,24,-10,27);
-      for (let i=0; i<7; i++) rect('#d99769',-11+i*3,28-(i%2));
-      bits(trim,[[-9,18,3,2],[-10,20,2,2],[-7,20,1,4]]);
-    }
+        p(gold, [[15,20,4,3]]);
+        p(gem, [[16,21,2]]);
+        p(sun, [[15,20,1],[17,22,1],[15,23,4]]);
+        // Outer glove and the wrist supporting the shared bouquet.
+        p(satin, [[10,23,2,2],[22,21,2],[23,22,2]]);
+        p(white, [[11,24,2],[12,25,2],[23,23,3],[24,24,2]]);
+        p(gold, [[11,25,1],[13,24,1],[22,23,1],[24,22,1]]);
+        p(skin, [[13,25,2],[25,23,2,2],[26,23,2]]);
+      },
+      pin(p) {
+        if (ellie) {
+          // Griseo pins the flower from the first photo beside the violet feather.
+          p('#537a63', [[3,5,2,2],[4,7,3],[6,6,2,2]]);
+          p(ivory ? '#b87171' : '#a63362', [[4,3,3,5],[3,4,5,3]]);
+          p(ivory ? '#fff4d7' : '#ff8bb1', [[5,3,1,4],[4,4,3,3],[3,5,5]]);
+          p(white, [[4,4,2],[6,5,1]]);
+          p(sun, [[5,5,1]]);
+        } else {
+          // A gold laurel set above Eden's treble-shaped hairpin.
+          p(gold, [[7,5,1],[8,4,2],[10,3,2],[11,2,1],[12,3,2],[14,2,1]]);
+          p(sun, [[8,4,1],[11,2,1],[13,3,1]]);
+        }
+      },
+    };
+  }
 
-    // Two distinct dress trains: lilac wing petals and garnet satin edged in gold.
-    for (let j=0;j<=12;j++) {
-      const hem=-6-Math.floor(j*j/15);
-      rect(ellie?'#8261ae':'#802043',hem,17+j,3);
-      rect(ellie?'#b885e8':'#be4562',hem+1,17+j,2);
-      rect(ellie?'#e2cbff':'#f3b879',hem+3,17+j);
-      if (j%3===0) rect(white,hem+3,17+j);
-      if (j>5) rect(ellie?'#e6cdff':'#e9af78',hem+5,17+j);
+  function bride(ellie, t, kiss, ivory, { portrait = false, still = portrait } = {}) {
+    const bob = still ? 0 : Math.round(Math.sin(t/520+(ellie || kiss ? 0 : 1))*.7);
+    const dx = kiss ? 22 : 29;
+    g.save();
+    if (!portrait) {
+      // Limit the inner fringe to its own half of the portrait during the kiss.
+      g.beginPath();
+      g.rect(ellie ? 0 : 200,0,200,225);
+      g.clip();
     }
-    // Fitted bodices and a pair of hands reaching for the same bouquet.
-    rect(skin,-4,9,10,4);
-    line(white,-6,11,-1,14,2);
-    line(white,5,11,1,14,2);
-    for (const side of [-1,1]) {
-      line(ink,side*7-2,12,side>0 ? 9 : 0,17,5);
-      line(silk,side*7-1,13,side>0 ? 10 : 1,18,3);
-      line(ellie ? white : '#c09a71',side*7-1,13,side>0 ? 10 : 1,18);
-      oval(shade,side*7,13,2,2);
-      oval(ellie ? white : '#382332',side*7,12,2,2);
-      if (ellie) rect('#f4c4da',side*7-1,13,3);
-    }
-    line(gold,-5,11,0,14);
-    line(gold,0,14,5,11);
-    for (const s of [-1,1]) {
-      oval(trim,s*2,14,2,1);
-      rect(ellie ? '#c8a0ee' : '#dc7480',s*2,13,2);
-    }
-    rect(gold,-1,13,3,3);
-    rect(ellie ? '#73c9df' : '#dc5080',0,14);
-    for (const x of [5,11]) {
-      rect(ink,x-3,17,5,4);
-      rect(white,x-3,17,4,3);
-      rect(gold,x-2,17,1,3);
-      oval(ink,x,19,2,2);
-      oval(skin,x,19,1,1);
-      rect(sun,x,18);
-    }
-
-    if (ellie) {
-      // The violet butterfly and pale blue stone on her left shoulder.
-      bits('#493158',[[-10,10,3],[-9,11,4,3],[-7,13,6,3],[-6,16,3]]);
-      bits('#8654c8',[[-9,10],[-9,11,2],[-8,12,3],[-7,13,5],[-6,14,5],[-6,15,2]]);
-      bits('#ccadff',[[-8,11],[-7,12],[-4,13,2],[-5,15]]);
-      rect(gold,-6,13,2,2);
-      rect('#a9fcff',-5,13);
-      bits('#423344',[[-9,14,3],[-8,15,4],[-7,16,4],[-6,17,3]]);
-      bits('#9668de',[[-10,9,2,3],[-9,11,3],[-7,14,2],[-5,15,2,3],[-4,18,2,4],[-5,21,1,2]]);
-      bits('#d9bbff',[[-9,10],[-7,12],[-5,16],[-4,19,1,2]]);
-      line('#7757b7',-7,20,-13,28,2);
-      line('#ded0fb',-7,21,-12,28);
-      bits(gold,[[-2,21,4],[-1,22,2],[-3,24,3],[0,23,2]]);
-    } else {
-      // Black velvet collar, red bow and gold-set pink stone.
-      rect('#3e2532',-4,11,9,2);
-      for (const s of [-1,1]) {
-        line(trim,0,14,s*4,15,2);
-        line(gold,0,14,s*4,12);
-        rect('#402237',s*3-1,13,3,2);
-      }
-      bits(sun,[[-1,12,3],[-2,13,1,2],[2,13,1,2],[-1,15,3]]);
-      rect('#d6548f',-1,13,3,2);
-      rect('#ffd2e5',0,13);
-      for (const s of [-1,1]) {
-        line('#301e2a',0,14,4*s,12,2);
-        line(gold,0,14,4*s,12);
-        line(gold,-1,21,6*s,19);
-        line('#cd4860',0,21,8*s,28);
-      }
-      bits('#e4bc84',[[-1,13,3],[-2,14,1,2],[2,14,1,2],[-1,16,3],[-1,21,3],[0,22]]);
-      rect('#eb74a2',-1,14,3,2);
-      rect('#fff1cb',-1,14);
-      bits('#fff7eb',[[-6,17,3],[-5,16,1,3],[-4,18,2],[-3,19]]);
-    }
-    g.translate(lean,bob);
-    oval(rim,0,-2,12,13);
-    oval(dark,0,-2,11,12);
-    oval(hair,0,-4,11,10);
-    oval(rim,2,2,9,9);
-    oval('#ffeddf',2,2,8,8);
-    bits('#f9cdbd',[[-6,2,2,4],[-5,6,2,2],[8,5,1,2]]);
-    const blink = kiss || (!still && (ellie ? (t+1700)%3900<120 : (t+800)%4800<140));
-    for (const x of kiss ? [2] : [-2,6]) {
-      const corner = x < 0 ? -3 : 3;
-      if (blink) {
-        rect(rim,x-2,2,5);
-        rect(rim,x-1,3,3);
-      } else {
-        rect('#fffdf5',x-2,1,5,4);
-        bits('#42213a',[[x-2,0,5],[x+corner,-1],[x-1,1,3,3]]);
-        rect(iris,x-1,3,3,2);
-        rect(ellie ? '#425c92' : '#994e34',x,2,1,2);
-        rect(ellie ? '#6c74a3' : '#b36b37',x+1,2);
-        rect(ellie ? '#f2a8db' : '#fff3af',x,3);
-        rect(white,x-1,1);
-        rect(ellie ? '#bceeff' : sun,x+1,4);
-      }
-      rect('#f49c9d',x+(x<0 ? -2 : 0),5,3);
-    }
-    if (kiss) {
-      rect('#ffeddf',7,3,3,4);
-      rect('#ae5164',9,6);
-    } else rect('#9e5167',1,7,3);
-
-    // The parting and temple locks stay different even at thumbnail size.
-    rect(hair,-8,-8,17,5);
-    if (ellie) {
-      tuft(-8,-8,1,16,7,dark,hair);
-      tuft(-4,-9,2,8,8,dark,hair);
-      tuft(2,-8,-1,8,9,dark,hair);
-      tuft(8,-9,2,9,6,dark,hair);
-      // Curved blunt fringe with a flyaway curl, as in the pink portrait.
-      bits(dark,[[-5,-2,11,2],[-3,0,7]]);
-      bits(hair,[[-5,-3,11,2],[-3,-1,7],[6,-4,2,2]]);
-      bits('#ffd0e6',[[-4,-6,1,4],[0,-8,2,4],[4,-6,1,4]]);
-      bits(rim,[[9,-11,2],[11,-10,3],[14,-12,1,2]]);
-      bits(hair,[[10,-11,4],[13,-12]]);
-      bits('#e398bb',[[-3,-6,1,4],[1,-4,1,3],[4,-7,1,5],[7,-4,1,3]]);
-      bits('#fdd8eb',[[-8,-7,3],[-4,-8,3],[0,-7,2],[4,-8,2]]);
-      tuft(-8,-1,3,8,5,dark,hair);
-      bits('#ffdaed',[[-9,-1,1,4],[-8,3,1,2],[-6,5]]);
-      bits(light,[[-6,-11,5],[-8,-10,4],[-4,-6,2],[5,-8,3],[-10,-2,1,5],[0,-10,2],[8,-7]]);
-      bits(rim,[[-15,0,4],[-14,1,6],[-13,2,5],[-12,3,4],[-11,4,3]]);
-      bits(skin,[[-14,1,4],[-13,2,4],[-11,3,3]]);
-      rect(gold,-10,4,1,3);
-      rect('#8bdedc',-10,6);
-      // Purple feather, gilded wing and the pale blue gem.
-      bits(rim,[[-13,-11,5,4],[-12,-13,5,3],[-10,-15,4,3],[-8,-17,2,3]]);
-      bits(trim,[[-12,-11,3,3],[-11,-13,3,3],[-9,-14,2,2],[-7,-16,1,2]]);
-      bits('#c095f3',[[-11,-11],[-10,-12],[-9,-13],[-8,-14],[-7,-15]]);
-      bits(rim,[[-14,-11,2,5],[-13,-8,4,4],[-10,-9,4,2],[-8,-10,3]]);
-      bits(gold,[[-13,-10,1,4],[-12,-7,2,3],[-11,-7,4],[-9,-8,3]]);
-      rect('#76cdc9',-11,-9,2,2);
-      bits(sun,[[-13,-10],[-11,-9],[-9,-7,2]]);
-      bits(ivory ? white : '#ffd9ec',[[-14,-4,4,2],[-13,-5,2,4]]);
-      rect(gold,-13,-4,2,2);
-    } else {
-      tuft(-7,-9,-1,15,8,dark,hair);
-      tuft(-2,-10,4,12,9,dark,hair);
-      tuft(6,-11,3,10,6,dark,hair);
-      tuft(10,-6,-1,11,5,dark,hair);
-      bits(light,[[-7,-10,3],[-3,-9,2],[-1,-6,2],[3,-10,3],[7,-8,2],[-9,-3,1,4]]);
-      tuft(0,-9,2,13,6,dark,hair);
-      bits(dark,[[-5,-10,1,4],[-4,-6,1,2],[0,-11,1,4],[1,-7,1,6],[6,-9,1,3],[7,-6,1,4]]);
-      bits('#a3596e',[[-6,-8,2],[-3,-10,2],[3,-11,2],[4,-8,2],[8,-5,1,4]]);
-      tuft(-8,-1,3,9,5,dark,hair);
-      bits(light,[[-4,-8,3],[2,-7,3],[7,-6,2]]);
-      bits(dark,[[-6,-2,1,4],[-5,2,1,2],[-4,4]]);
-      // A ribbon, an S-shaped filigree clip and a drop earring.
-      bits(rim,[[-15,-9,3,7],[-14,-7,5,5],[-16,-5,2,3],[-15,-2,2,3]]);
-      bits(trim,[[-14,-8,2,4],[-15,-4,2,2]]);
-      bits(gold,[[-14,-7,1,3],[-13,-6,1,3],[-12,-9,3],[-10,-8,3],[-8,-7,2,2],
-        [-11,-5,4],[-12,-4,2,3],[-11,-2,4],[-8,-4,1,2],[-10,-4]]);
-      bits(sun,[[-12,-10],[-11,-9,2],[-8,-7],[-10,-5,2],[-11,-3],[-9,-2]]);
-      rect(gold,-9,4,1,3);
-      bits(gold,[[-9,6],[-10,7],[-8,7],[-11,8],[-7,8],[-10,9],[-8,9],[-9,10]]);
-      rect('#ea7083',-9,8);
-      rect(sun,-10,7);
-    }
-    // Keep the hair silhouettes visible. Pearls follow the bridal combs.
-    for (let i=0; i<7; i++) {
-      const x=-8+i, y=-12-Math.floor(i*.45);
-      rect(gold,x,y);
-      if (i%2===1) rect(white,x,y-1);
-    }
-    if (ellie) {
-      bits('#372339',[[-12,-11,3,3],[-10,-14,4,4],[-8,-16,3,2],[-6,-18,1,3]]);
-      bits('#9656d1',[[-10,-12,2,2],[-9,-14,3,2],[-7,-16,2,2],[-6,-17]]);
-      line(sun,-12,-8,-7,-12);
-      bits(gold,[[-13,-10,1,4],[-12,-7,2,2],[-10,-8,2]]);
-      rect('#8af4fb',-11,-10,2,2);
-      rect(white,-10,-10);
-    } else {
-      bits('#332031',[[-15,-11,2,7],[-16,-10,2,4],[-17,-6,3,2],[-16,-3,3,4]]);
-      bits('#caa373',[[-14,-11,1,4],[-13,-9,1,3],[-16,-5,3]]);
-      bits(sun,[[-14,-10],[-13,-8],[-12,-8]]);
-      bits('#59283f',[[-10,-6,2],[-11,-4,2],[-10,-3,2]]);
-      rect(gold,-11,-5,4);
-      rect(sun,-9,-5,2);
-      rect('#eabe80',-8,-4,1,2);
-      rect('#fde0af',-11,-2,3);
-      rect('#d99c66',-10,-4);
-    }
+    window.pixelScene.character(g, portrait ? 24 : 200 + (ellie ? -dx : dx),
+      portrait ? 45 : 168, ellie ? 'elysia' : 'eden', ellie ? 1 : -1, portrait ? 1.45 : 2.4,
+      { lean: kiss ? 3 : 0, rise: bob, blink: kiss || (!still && (t + (ellie ? 800 : 0)) % 3600 < 110),
+        costume: weddingDress(ellie, ivory) });
     g.restore();
   }
 
-  // Render from the sprite itself. No network image, frame crop, blink or neighbour.
   window.drawWeddingPortrait = (canvas, name, flowers) => {
     const person = guests.find(p => p.name === name);
-    const size = person ? 48 : 36;
+    const size = 48;
     if (canvas.width !== size || canvas.height !== size) canvas.width = canvas.height = size;
     const previous = g;
     g = canvas.getContext('2d');
@@ -722,7 +428,7 @@
       star(size-5,size-9);
       if (person) {
         // Headroom for the tallest hats, ears and crown tips.
-        const height = { 'Vill-V': 34, Sakura: 31, Mobius: 30, Pardofelis: 28 }[name] ?? 25;
+        const height = { Kevin: 23, Kosma: 26, 'Vill-V': 33, Sakura: 34, Mobius: 30, Pardofelis: 27 }[name] ?? 21;
         g.translate(24-person.x,height-person.y);
         friend(person,1250,false,true);
       } else {
@@ -735,10 +441,12 @@
   };
 
   function couple(t, kiss, ivory, still) {
-    oval('#61294385',200,175,57,5);
+    oval('#61294385',200,171,61,5);
     bride(true,t,kiss,ivory,{ still });
     bride(false,t,kiss,ivory,{ still });
-    // A bouquet in both pairs of hands, tied with a ribbon.
+    // Place the rose at wrist height, below both chins.
+    g.save();
+    g.translate(0,11);
     for (const side of [-1,1]) {
       line('#7a3457',199,151,199 + side * 6,163,3);
       line('#ffacc0',199,151,199 + side * 6,162,2);
@@ -754,8 +462,9 @@
     bloom(200,141,ivory);
     bits('#fff8ed',[[190,138,2],[195,134,2],[209,139,2],[204,134,2],[191,145],[210,144]]);
     star(198,149);
+    g.restore();
     if (kiss) {
-      const y = 73 + Math.round(Math.sin(t / 360) * 2);
+      const y = 81 + Math.round(Math.sin(t / 360) * 2);
       shine(200,y,4);
       for (const sign of [-1,1]) {
         oval('#823554',200 + sign * 3,y,4);
@@ -917,8 +626,8 @@
     couple(time,kiss,ivory,still);
     if (ring) {
       for (const x of [184,215]) {
-        shine(x,148,2);
-        if (still || Math.sin(time*.004+x)>.25) star(x,148);
+        shine(x,157,2);
+        if (still || Math.sin(time*.004+x)>.25) star(x,157);
       }
     }
     // A few gold flecks follow the carpet instead of crossing the faces.

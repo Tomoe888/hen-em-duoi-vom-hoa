@@ -43,31 +43,19 @@ nav svg {width:24px;height:24px;filter:drop-shadow(0 2px #341934)}
 #dialogue[data-voice="Eden"] {--accent:#905019}
 #dialogue[data-voice=""] {--accent:#6b3857}
 #dialogue button {border-radius:2px}
-#dialogue[data-wedding="yes"] {
-  background:linear-gradient(115deg,#311b35fa,#482544fa 55%,#291d39fc);
-  border-color:#ffdaaa;box-shadow:0 0 0 3px #30152e,inset 0 0 0 3px #562e48,inset 0 0 0 4px #ac765f,0 8px 24px #27102d77;
-  color:#fff4e4;--accent:#ffe0a9
-}
-#dialogue[data-wedding="yes"][data-voice="Elysia"] {--accent:#ffb6d7}
-#dialogue[data-wedding="yes"][data-voice="Eden"] {--accent:#ffd281}
-#dialogue[data-wedding="yes"] #words {font-style:normal;font-weight:550}
 #dialogue[data-wedding="yes"] #end {flex-wrap:wrap}
-#dialogue[data-wedding="yes"] #photo {background:#ffddae;color:#51213d;border-color:#ffe2bb;box-shadow:0 3px #8c4b53}
-#wedding-gif {background:#ffbad0;color:#51213d;border-color:#ffdae4;box-shadow:0 3px #914261;min-width:10em;font-variant-numeric:tabular-nums}
+#wedding-gif {min-width:10em;font-variant-numeric:tabular-nums}
 #wedding-gif:disabled {cursor:progress;opacity:1}
 @media(max-width:540px) {
   #dialogue[data-wedding="yes"] #end {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   #wedding-gif {min-width:0}
 }
-#dialogue[data-wedding="yes"] #again {background:transparent;border-color:#ba8ca0;box-shadow:none}
 @media (hover:hover) and (pointer:fine) {
   #explore[data-wedding="yes"] button:not(:hover):not(:focus-visible) {opacity:0}
 }
 @media (min-width:800px) and (min-height:540px) {
-  #dialogue[data-wedding="yes"] {padding:15px 24px;gap:10px}
-  #dialogue[data-wedding="yes"] #words {min-height:2.84em}
   #dialogue[data-wedding="yes"] #end button {font-size:15px}
-  #dialogue[data-wedding="yes"] #end {justify-content:flex-start;padding:0 0 4px}
+  #dialogue[data-wedding="yes"] #end {justify-content:center;padding:0 0 4px}
 }
 #speech {min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 #speaker {font-size:clamp(19px,2.6dvh,24px);color:var(--accent)}

@@ -11,8 +11,8 @@
   };
 
   const outfits = {
-    elysia: { edge: '#673653', shadow: '#ce6e9d', hair: '#f599c6', bright: '#ffd2ec', skin: '#ffddcc', shirt: '#fff5ef', dark: '#392b40', detail: '#eac78b', eyes: '#70aed6' },
-    eden: { edge: '#402139', shadow: '#592d42', hair: '#884459', bright: '#b0667e', skin: '#ffe0c9', shirt: '#4d3047', dark: '#322638', detail: '#f1cb92', eyes: '#e7a642' },
+    elysia: { edge: '#673653', shadow: '#ce6e9d', hair: '#f599c6', bright: '#ffd2ec', skin: '#ffddcc', shirt: '#fff5ef', dark: '#392b40', detail: '#eac78b', eyes: '#70aed6', eyeLight: '#c2e5fa', pupil: '#537897' },
+    eden: { edge: '#402139', shadow: '#592d42', hair: '#884459', bright: '#b0667e', skin: '#ffe0c9', shirt: '#4d3047', dark: '#322638', detail: '#f1cb92', eyes: '#e7a642', eyeLight: '#ffe790', pupil: '#ba6a38' },
   };
 
   function fill(g, color, x, y, w, h) {
@@ -520,44 +520,41 @@
     fill(g,brass,265,124,31,1);
   }
   // Pixel grid anchored at the feet (16, 30). All three views share these layers.
-  function character(g, x, y, id, facing, size = 1, pose = {}) {
-    const p = outfits[id];
-    const ellie = id === 'elysia';
-    const { blink, lean = 0, rise = 0, swingX = 0, swingY = 0, grip } = pose;
-    g.save();
-    g.translate(Math.round(x), Math.round(y));
-    if (facing < 0) g.scale(-1, 1);
-    const pixels = (color, runs, dx = 0, dy = 0) => {
+  // Models share a 32-column grid. Round the two edges of each pixel run so
+  // smaller guests can stand beside the couple without interpolated colours.
+  function pixelBrush(g, size, baseline = 30) {
+    return (color, runs, dx = 0, dy = 0) => {
       for (const [left, top, w, h = 1] of runs) {
-        // Round edges rather than scaling the canvas to keep the gallery pixel-sharp.
         const x0 = Math.round((left - 16) * size);
-        const y0 = Math.round((top - 30) * size);
+        const y0 = Math.round((top - baseline) * size);
         fill(g, color, x0 + dx, y0 + dy, Math.round((left + w - 16) * size) - x0,
-          Math.round((top + h - 30) * size) - y0);
+          Math.round((top + h - baseline) * size) - y0);
       }
     };
+  }
+
+  function chibiFace(pixels, p, blink) {
+    // Soft cheeks and light reflected from the lake in the irises.
+    pixels(p.skin, [[9,9,15,7],[10,16,14],[11,17,12],[13,18,8],[15,19,4]]);
+    if (blink) {
+      pixels(p.edge, [[11,13,4],[12,12,2],[19,13,4],[20,12,2]]);
+    } else {
+      pixels('#fff7ef', [[11,12,4,3],[19,12,4,3]]);
+      pixels(p.edge, [[10,10,1],[11,11,4],[12,12,3,3],[19,11,4],[23,10,1],[19,12,3,3]]);
+      pixels(p.eyes, [[12,13,3,2],[19,13,3,2]]);
+      pixels(p.eyeLight, [[13,14,2],[20,14,2]]);
+      pixels(p.pupil, [[13,13,1],[20,13,1]]);
+    }
+    pixels('#f3999f', [[10,15,3],[21,15,3]]);
+    pixels('#ffbfbb', [[11,16,2],[21,16,2]]);
+    // The neutral mouth is centred between the eyes, independent of blinking.
+    pixels('#975369', [[16,16,2]]);
+  }
+
+  function everydayOutfit(g, pixels, p, ellie, pose, y, size) {
+    const { lean = 0, rise = 0, swingX = 0, swingY = 0, grip } = pose;
     const gold = '#e6be84', pearl = '#fff0bd', ink = '#342439';
     const ruby = '#ac3555', lilac = '#9874e2', plum = '#574488';
-    // The long pink ponytail and wine-coloured waves fall away from the clasped hands.
-    g.save();
-    g.translate(lean, -rise);
-    pixels(p.edge, [[11,1,10],[8,2,16,2],[6,4,20,3],[5,7,22,7],[4,14,22,7],[3,21,23,4],[2,25,8,2],[22,25,4,2]]);
-    pixels(p.shadow, [[9,4,15,2],[6,6,19,14],[5,16,20,8],[4,21,7,5],[22,20,3,5]]);
-    pixels(p.hair, [[11,2,10],[9,3,14,2],[7,5,18,3],[6,8,20,6],[5,15,3,8],[4,22,3,2],[23,15,2,9]]);
-    if (ellie) {
-      pixels(p.edge, [[5,17,4,5],[3,19,4,4],[2,22,5,3],[8,17,3,2],[23,17,3,4]]);
-      pixels(p.hair, [[6,17,3,3],[4,19,4,3],[3,22,3,3],[5,24,2,2],[23,18,2,5]]);
-      pixels('#eb78aa', [[7,18,2,2],[6,20,3,3],[4,23,3,2],[23,20,1,3]]);
-      pixels(p.bright, [[6,17,1,3],[5,20,1,2],[4,22,1,1]]);
-    } else {
-      pixels(p.edge, [[4,15,6,6],[3,19,5,6],[2,23,3,5],[3,27,7,2],[23,16,4,7],[23,22,3,5]]);
-      pixels(p.shadow, [[5,14,5,10],[4,20,4,7],[3,24,4,3],[4,26,5,2],[23,17,3,6],[23,23,2,2]]);
-      pixels(p.hair, [[5,14,3,7],[4,21,3,4],[4,25,2,1],[23,16,2,5],[24,21,1,2]]);
-      pixels(p.bright, [[6,18,1,2],[5,20,1,3],[24,17,1,3]]);
-    }
-
-    g.restore();
-
     // Anchor the soles to the floor and bend the shins halfway to each boot.
     for (const [shin, toe, boot] of [[12,11,pose.left],[18,19,pose.right]]) {
       const { x: dx = 0, y: dy = 0 } = boot || {};
@@ -609,22 +606,47 @@
       pixels('#291f2d', [[9,25,2,2]], swingX, swingY);
       pixels('#291f2d', [[22,25,2,2]], innerX, innerY);
     }
+  }
 
-    // Soft cheeks and light reflected from the lake in the irises.
-    pixels(p.skin, [[9,9,15,7],[10,16,14],[11,17,12],[13,18,8],[15,19,4]]);
-    if (blink) {
-      pixels(p.edge, [[11,13,4],[12,12,2],[19,13,4],[20,12,2]]);
+  function character(g, x, y, id, facing, size = 1, pose = {}) {
+    const p = outfits[id];
+    const ellie = id === 'elysia';
+    const { blink, lean = 0, rise = 0, costume } = pose;
+    g.save();
+    g.translate(Math.round(x), Math.round(y));
+    if (facing < 0) g.scale(-1, 1);
+    const pixels = pixelBrush(g, size);
+    const gold = '#e6be84', pearl = '#fff0bd', ink = '#342439';
+    const lilac = '#9874e2', plum = '#574488';
+    costume?.veil(pixels);
+    // The long pink ponytail and wine-coloured waves fall away from the clasped hands.
+    g.save();
+    g.translate(lean, -rise);
+    pixels(p.edge, [[11,1,10],[8,2,16,2],[6,4,20,3],[5,7,22,7],[4,14,22,7],[3,21,23,4],[2,25,8,2],[22,25,4,2]]);
+    pixels(p.shadow, [[9,4,15,2],[6,6,19,14],[5,16,20,8],[4,21,7,5],[22,20,3,5]]);
+    pixels(p.hair, [[11,2,10],[9,3,14,2],[7,5,18,3],[6,8,20,6],[5,15,3,8],[4,22,3,2],[23,15,2,9]]);
+    if (ellie) {
+      pixels(p.edge, [[5,17,4,5],[3,19,4,4],[2,22,5,3],[8,17,3,2],[23,17,3,4]]);
+      pixels(p.hair, [[6,17,3,3],[4,19,4,3],[3,22,3,3],[5,24,2,2],[23,18,2,5]]);
+      pixels('#eb78aa', [[7,18,2,2],[6,20,3,3],[4,23,3,2],[23,20,1,3]]);
+      pixels(p.bright, [[6,17,1,3],[5,20,1,2],[4,22,1,1]]);
     } else {
-      pixels('#fff7ef', [[11,12,4,3],[19,12,4,3]]);
-      pixels(p.edge, [[10,10,1],[11,11,4],[12,12,3,3],[19,11,4],[23,10,1],[19,12,3,3]]);
-      pixels(p.eyes, [[12,13,3,2],[19,13,3,2]]);
-      pixels(ellie ? '#c2e5fa' : '#ffe790', [[13,14,2],[20,14,2]]);
-      pixels(ellie ? '#537897' : '#ba6a38', [[13,13,1],[20,13,1]]);
+      pixels(p.edge, [[4,15,6,6],[3,19,5,6],[2,23,3,5],[3,27,7,2],[23,16,4,7],[23,22,3,5]]);
+      pixels(p.shadow, [[5,14,5,10],[4,20,4,7],[3,24,4,3],[4,26,5,2],[23,17,3,6],[23,23,2,2]]);
+      pixels(p.hair, [[5,14,3,7],[4,21,3,4],[4,25,2,1],[23,16,2,5],[24,21,1,2]]);
+      pixels(p.bright, [[6,18,1,2],[5,20,1,3],[24,17,1,3]]);
     }
-    pixels('#f3999f', [[10,15,3],[21,15,3]]);
-    pixels('#ffbfbb', [[11,16,2],[21,16,2]]);
-    // The neutral mouth is centred between the eyes, independent of blinking.
-    pixels('#975369', [[16,16,2]]);
+
+    g.restore();
+
+    if (costume) {
+      costume.gown(pixels);
+      g.translate(lean, -rise);
+    } else {
+      everydayOutfit(g, pixels, p, ellie, pose, y, size);
+    }
+
+    chibiFace(pixels, p, blink);
 
     if (ellie) {
       // Petal-cut bangs and the upward curl over the ear.
@@ -659,6 +681,7 @@
       pixels('#f19bc7', [[8,16,1]]);
       pixels(pearl, [[8,15,1],[8,17,1]]);
     }
+    costume?.pin(pixels);
     if (!blink) pixels(ellie ? '#ffcedf' : '#fff9e3', [[12,12,1],[19,12,1]]);
     g.restore();
   }
@@ -1028,5 +1051,6 @@
     g.restore();
   }
 
-  window.pixelScene = { createMotion, step, move, drawCast, paint, anchors, calendarPage };
+  window.pixelScene = { createMotion, step, move, drawCast, paint, anchors, calendarPage,
+    pixelBrush, chibiFace, character };
 })();
