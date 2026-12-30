@@ -1,4 +1,4 @@
-// Miniatures double as dialogue portraits and instant prints in the journal.
+// Instant prints for the journal.
 window.filmAlbum = (() => {
   function draw(canvas, index, answers) {
     if (canvas.width !== 32 || canvas.height !== 32) canvas.width = canvas.height = 32;

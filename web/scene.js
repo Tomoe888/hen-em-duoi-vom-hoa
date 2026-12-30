@@ -1,5 +1,4 @@
 (() => {
-  const portrait = document.querySelector('#portrait').getContext('2d');
   const backgrounds = new Map();
 
   const afternoon = {
@@ -879,25 +878,6 @@
     g.restore();
   }
 
-  function drawPortrait(id) {
-    const name = String(id).toLowerCase();
-    const isEden = name === 'eden';
-    fill(portrait, isEden ? '#512c41' : '#513253', 0, 0, 32, 32);
-    glow(portrait, 16, 16, 21, isEden ? '#f5bf79df' : '#fbadcfcb');
-    shape(portrait, '#ffd3a2', 3, 6, [[1, 0, 1], [0, 1, 3], [1, 2, 1], [24, 11, 1], [23, 12, 3], [24, 13, 1]]);
-    if (name !== 'elysia' && !isEden) {
-      for (const x of [12, 20]) {
-        for (let i = 0; i < 64; i++) {
-          const angle = Math.PI * i / 32;
-          fill(portrait, i < 32 ? '#e6a96c' : '#ffe7ab', x - 1 + 6 * Math.cos(angle), 17 + 6 * Math.sin(angle), 2, 2);
-        }
-      }
-      shape(portrait, '#ff9dc3', 13, 6, heartPixels);
-      return;
-    }
-    character(portrait, 16, 30, name, isEden ? -1 : 1);
-  }
-
   function anchors(place,x,y,close) {
     const alone = place === 'stream';
     const inside = alone || place === 'studio';
@@ -952,5 +932,5 @@
     g.restore();
   }
 
-  window.pixelScene = { createMotion, step, move, drawCast, drawPortrait, paint, anchors };
+  window.pixelScene = { createMotion, step, move, drawCast, paint, anchors };
 })();

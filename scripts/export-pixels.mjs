@@ -118,10 +118,8 @@ function png(width, height, pixels) {
 
 const web = new URL('../web/', import.meta.url);
 const window = {};
-const portrait = makeCanvas(32, 32);
 const document = {
   createElement: tag => tag === 'canvas' ? makeCanvas() : null,
-  querySelector: selector => selector === '#portrait' ? portrait : null,
 };
 const sandbox = vm.createContext({ document, window });
 for (const filename of ['scene.js', 'guests-top.js', 'guests-bottom.js', 'wedding.js', 'pattern.js']) {

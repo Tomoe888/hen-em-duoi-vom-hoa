@@ -10,12 +10,7 @@ const document = {
     assert.equal(tag, 'canvas');
     return makeCanvas();
   },
-  querySelector(selector) {
-    assert.equal(selector, '#portrait');
-    return portrait;
-  },
 };
-const portrait = makeCanvas(32, 32);
 const sandbox = vm.createContext({ window, document });
 for (const filename of ['story.js', 'film.js', 'lakeside.js', 'scene.js', 'guests-top.js', 'guests-bottom.js', 'wedding.js', 'music.js', 'viewport.js', 'surround.js']) {
   vm.runInContext(readFileSync(new URL(filename, web), 'utf8'), sandbox, { filename });
@@ -180,8 +175,7 @@ for (let part = -1; part < scenes.length; part++) {
 }
 assert.equal(prints.size, 11);
 
-// Dialogue and the wishes menu render on a fresh canvas even before the
-// first animation frame. Reuse it across guests and the two different gowns.
+// The wishes menu still shows the wedding guests and the two brides.
 const weddingFace = makeCanvas(32, 32);
 const faceContext = weddingFace.getContext('2d');
 const portraits = new Set();
@@ -199,7 +193,7 @@ for (const name of [...guests, 'Elysia', 'Eden']) {
   assert.ok(marks.length > 150, 'Missing portrait: ' + name);
   portraits.add(JSON.stringify(marks));
 }
-assert.equal(portraits.size, 13, 'Every wedding speaker needs their own portrait');
+assert.equal(portraits.size, 13, 'Each wishes menu portrait should be distinct');
 
 // Render gallery sprites with the same drawing functions used on the stage.
 for (const name of [...guests,'Elysia','Eden']) {
@@ -212,12 +206,13 @@ for (const name of [...guests,'Elysia','Eden']) {
   assert.equal(art.toString('ascii',1,4),'PNG');
   assert.equal(art.readUInt32BE(16),name === 'Kevin' ? 316 : name === 'Su' ? 152 : 1000);
 }
-for (const id of ['Elysia', 'Eden', '']) {
-  const ctx = portrait.getContext('2d');
-  const before = ctx.pixels;
-  pixelScene.drawPortrait(id);
-  assert.ok(ctx.pixels > before);
-}
+// Text-only dialogue still needs its speaker, lines, choices and ending controls.
+const html = readFileSync(new URL('index.html',web),'utf8');
+const dialogue = html.match(/<section id="dialogue"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+assert.ok(dialogue);
+assert.doesNotMatch(dialogue, /<(?:canvas|img|picture|svg)\b|class="portrait"/);
+for (const id of ['speaker', 'words', 'choices', 'end']) assert.ok(dialogue.includes('id="' + id + '"'));
+
 for (const place of places.slice(0, -2)) {
   checkFrame(ctx => pixelScene.paint(ctx, 0, place));
   checkFrame(ctx => pixelScene.paint(ctx, 850, place, { x: -42, y: 20 }));
@@ -226,6 +221,7 @@ for (const place of places.slice(0, -2)) {
 
 // Live scenes change only on input; animated wedding frames belong to file export.
 const game = readFileSync(new URL('game.js',web),'utf8');
+assert.doesNotMatch(game,/\$\(['"]portrait['"]\)/);
 assert.doesNotMatch(game,/requestAnimationFrame|weddingMotion|wedding-face/);
 assert.doesNotMatch(readFileSync(new URL('style.css',web),'utf8'),/@keyframes|animation\s*:/);
 for (const place of places.slice(0,6)) {

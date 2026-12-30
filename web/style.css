@@ -35,17 +35,14 @@ nav svg {width:24px;height:24px;filter:drop-shadow(0 2px #341934)}
 #album svg {color:#ffc4d4}
 #warning {position:absolute;top:18px;left:12px;max-width:calc(100% - 145px);padding:8px;background:#442539;color:#fff1cf}
 #dock {position:absolute;left:50%;transform:translateX(-50%);bottom:max(22px,3.2dvh,env(safe-area-inset-bottom));width:min(1050px,calc(100% - 2 * max(24px,env(safe-area-inset-left),env(safe-area-inset-right))))}
-#dialogue {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px 22px;min-height:clamp(123px,15dvh,154px);position:relative;background:linear-gradient(108deg,#ffead2fa,#fff4e2fa 46%,#ffe7cbfa);border:2px solid #ffd79e;border-radius:0;box-shadow:0 0 0 3px #572d44,0 6px 0 3px #331b33,0 12px 35px #260f2e77,inset 0 0 0 3px #ffe4bd,inset 0 0 0 4px #ce896e;color:var(--ink);padding:16px 23px;--accent:#a73863}
+#dialogue {display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:12px;min-height:clamp(108px,12dvh,128px);position:relative;background:linear-gradient(108deg,#ffead2fa,#fff4e2fa 46%,#ffe7cbfa);border:2px solid #ffd79e;border-radius:0;box-shadow:0 0 0 3px #572d44,0 6px 0 3px #331b33,0 12px 35px #260f2e77,inset 0 0 0 3px #ffe4bd,inset 0 0 0 4px #ce896e;color:var(--ink);padding:16px 23px;--accent:#a73863}
 #dialogue::before,#dialogue::after {content:"";position:absolute;pointer-events:none;left:-5px;top:-5px;width:18px;height:18px;background:var(--trim,#ffb090);clip-path:polygon(0 0,100% 0,100% 22%,44% 22%,44% 44%,22% 44%,22% 100%,0 100%)}
 #dialogue::after {left:auto;right:-5px;transform:scaleX(-1)}
 #dialogue[data-voice="Elysia"] {--trim:#ff9fca}
 #dialogue[data-voice="Eden"] {--trim:#ffd28d}
 #dialogue[data-voice="Eden"] {--accent:#905019}
 #dialogue[data-voice=""] {--accent:#6b3857}
-.portrait {width:clamp(76px,9.6dvh,104px);flex:none;border:2px solid #813e58;box-shadow:0 0 0 2px #fbbc96,0 0 0 3px #ae685e,0 4px 0 3px #c5836547;position:relative}
-#portrait {width:100%;aspect-ratio:1}
 #dialogue button {border-radius:2px}
-#dialogue[data-voice] .portrait {border-color:#4e2943;box-shadow:0 0 0 2px var(--trim,#f7c493),0 0 0 3px #864754,0 4px #49223a}
 #dialogue[data-wedding="yes"] {
   background:linear-gradient(115deg,#311b35fa,#482544fa 55%,#291d39fc);
   border-color:#ffdaaa;box-shadow:0 0 0 3px #30152e,inset 0 0 0 3px #562e48,inset 0 0 0 4px #ac765f,0 8px 24px #27102d77;
@@ -53,7 +50,6 @@ nav svg {width:24px;height:24px;filter:drop-shadow(0 2px #341934)}
 }
 #dialogue[data-wedding="yes"][data-voice="Elysia"] {--accent:#ffb6d7}
 #dialogue[data-wedding="yes"][data-voice="Eden"] {--accent:#ffd281}
-#dialogue[data-wedding="yes"] .portrait {border-color:#552b45;box-shadow:0 0 0 2px #edb681}
 #dialogue[data-wedding="yes"] #words {font-style:normal;font-weight:550}
 #dialogue[data-wedding="yes"] #end {flex-wrap:wrap}
 #dialogue[data-wedding="yes"] #photo {background:#ffddae;color:#51213d;border-color:#ffe2bb;box-shadow:0 3px #8c4b53}
@@ -68,17 +64,16 @@ nav svg {width:24px;height:24px;filter:drop-shadow(0 2px #341934)}
   #explore[data-wedding="yes"] button:not(:hover):not(:focus-visible) {opacity:0}
 }
 @media (min-width:800px) and (min-height:540px) {
-  #dialogue[data-wedding="yes"] {padding:15px 24px;gap:10px 22px}
+  #dialogue[data-wedding="yes"] {padding:15px 24px;gap:10px}
   #dialogue[data-wedding="yes"] #words {min-height:2.84em}
   #dialogue[data-wedding="yes"] #end button {font-size:15px}
-  #dialogue[data-wedding="yes"] #end {grid-column:2;justify-content:flex-start;padding:0 0 4px}
-  #dialogue[data-wedding="yes"]:has(#end:not([hidden])) .portrait {grid-row:1/3}
+  #dialogue[data-wedding="yes"] #end {justify-content:flex-start;padding:0 0 4px}
 }
 #speech {min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center}
 #speaker {font-size:clamp(19px,2.6dvh,24px);color:var(--accent);display:flex;align-items:center;gap:11px}
 #words {font-size:clamp(17px,min(1.68vw,2.5dvh),21px);line-height:1.42;font-weight:650;margin-top:4px;white-space:pre-line}
 #dialogue[data-voice=""] #words {font-style:italic}
-#choices,#end {display:flex;grid-column:1/-1;gap:12px;justify-content:center;padding-bottom:5px;color:var(--paper)}
+#choices,#end {display:flex;gap:12px;justify-content:center;padding-bottom:5px;color:var(--paper)}
 #choices button {background:linear-gradient(#7a3e5d,#441e43);border-color:#8c465d;padding:8px 17px;font-size:16px;flex:1}
 #choices b {color:#ffcf9f;font-weight:900;border:1px solid #f0b2b7;padding:0 7px;border-radius:3px}
 kbd {font:800 13px Nunito;background:#37263f;border:1px solid #f0b3bb;padding:1px 5px;border-radius:4px}
@@ -149,15 +144,14 @@ dialog:has(#pattern:not([hidden])) {width:min(94%,750px);max-height:94dvh}
 #paper.zoomed #chart {width:auto;cursor:zoom-out;image-rendering:pixelated}
 #pattern p {margin:10px 0 0;font-size:13px}
 @media (max-width:1100px) {
- #dialogue {gap:12px 17px;padding:14px 18px}
- .portrait {width:68px}
+ #dialogue {padding:14px 18px}
 }
 @media (max-width:730px) {
  #dock {width:calc(100% - 32px);bottom:max(16px,env(safe-area-inset-bottom))}
  nav {top:max(14px,env(safe-area-inset-top));right:14px}
  nav button {width:39px;height:39px}
  nav svg {width:20px;height:20px}
- #dialogue {min-height:0;padding:13px 16px;gap:10px 14px}
+ #dialogue {min-height:0;padding:13px 16px;gap:10px}
  #speaker {font-size:18px}
  #words {font-size:16px}
  #choices,#end {gap:6px}
@@ -168,12 +162,7 @@ dialog:has(#pattern:not([hidden])) {width:min(94%,750px);max-height:94dvh}
  #pattern button {font-size:12px;padding:5px 7px}
 }
 @media (max-width:540px) {
- #dialogue {display:block}
- #speaker {min-height:42px;padding-left:54px;line-height:1.25}
- #speaker::after {display:none}
- #words {margin:9px 0 2px}
- .portrait {position:absolute;width:38px;top:14px;left:16px;pointer-events:none}
- #choices:not([hidden]),#end:not([hidden]) {margin-top:10px}
+ #speaker {line-height:1.25}
  #pattern .grid-tools {display:grid;grid-template-columns:1fr 1fr}
  #paper {max-height:calc(93dvh - 330px)}
  .shortcuts {gap:6px 9px;font-size:13px}
@@ -184,10 +173,9 @@ dialog:has(#pattern:not([hidden])) {width:min(94%,750px);max-height:94dvh}
  nav button {width:34px;height:34px;min-height:0}
  nav svg {width:18px;height:18px}
  #dock {bottom:10px;width:calc(100% - 2 * max(14px,env(safe-area-inset-left),env(safe-area-inset-right)))}
- #dialogue {min-height:0;padding:9px 13px;gap:6px 12px}
+ #dialogue {min-height:0;padding:9px 13px;gap:6px}
  #speaker {font-size:16px}
  #words {font-size:14px;line-height:1.3;margin-top:2px}
- .portrait {width:47px}
  #choices button,#end button {font-size:12px;padding:3px 6px;min-height:29px}
 }
 

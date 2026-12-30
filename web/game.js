@@ -172,16 +172,6 @@
     el.style.backgroundPosition = (100 * (x - w / 2) / (width - w)) + '% ' +
       (100 * (y - w / 2) / (height - w)) + '%';
   }
-  function portrait(name) {
-    const face = $('portrait');
-    if (name && (atWedding() || story.wishes[name]) && Object.hasOwn(portraits, name)) {
-      window.drawWeddingPortrait(face, name, state.answers[0]);
-      return;
-    }
-    if (face.width !== 32) face.width = face.height = 32;
-    window.pixelScene.drawPortrait(name);
-  }
-
   function showLine(returning = false) {
     const prev = scene;
     line = story.current({ at: viewing(), answers: state.answers });
@@ -225,14 +215,7 @@
     $('dialogue').dataset.wedding = atWedding() ? 'yes' : 'no';
     $('explore').dataset.wedding = atWedding() ? 'yes' : 'no';
     let heading = line.opening ? t('Chương ') + (line.part + 1) + ' · ' + t(scene.title) : t(scene.title);
-    if (line.end && !name) {
-      const portrait = $('portrait');
-      portrait.width = portrait.height = 112;
-      portrait.getContext('2d').drawImage(pictureSource,144,62,112,112,0,0,112,112);
-    } else if (line.photo && !name) {
-      window.filmAlbum.draw($('portrait'), line.part, state.answers);
-      heading = t('Tấm ảnh thứ ') + (line.part + 1) + ' · ' + t(scene.title);
-    } else portrait(name);
+    if (line.photo && !name) heading = t('Tấm ảnh thứ ') + (line.part + 1) + ' · ' + t(scene.title);
     $('speaker').textContent = name || (line.end ? t('Hết · Elysia & Eden') : heading);
     $('words').textContent = t(guest ? story.wishes[guest] : shown.text);
     $('dialogue').dataset.voice = name || '';
